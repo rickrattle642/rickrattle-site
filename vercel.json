@@ -11,19 +11,21 @@
       "source": "/premiados/(.*)",
       "destination": "/hall-of-fame",
       "permanent": true
-    },
-    {
-      "source": "/barraca/admin",
-      "destination": "/barraca",
-      "permanent": true
-    },
-    {
-      "source": "/barraca/overlay",
-      "destination": "/barraca",
-      "permanent": true
     }
   ],
   "rewrites": [
+    {
+      "source": "/barraca/arquivo",
+      "destination": "/barraca/arquivo.html"
+    },
+    {
+      "source": "/barraca/overlay",
+      "destination": "/barraca/overlay.html"
+    },
+    {
+      "source": "/barraca/admin",
+      "destination": "/barraca/admin.html"
+    },
     {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap.xml"

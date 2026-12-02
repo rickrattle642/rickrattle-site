@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barraca da Feira — Arquivo — Rick Rattle</title>
+<meta name="description" content="Leaderboard ao vivo da Barraca da Feira do Rick Rattle. Acerta, soma, ri.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" type="image/png" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Special+Elite&family=Rye&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wood:#3a2616;
+    --wood-dark:#1d1108;
+    --cream:#f5e9c8;
+    --red:#a8231d;
+    --red-dark:#7a1612;
+    --navy:#1b2a4e;
+    --gold:#c9a24b;
+    --gold-bright:#e9c66e;
+    --shadow:0 8px 30px rgba(0,0,0,.5);
+    --ink:#2a1c10;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#0d0703;color:var(--cream);font-family:'Special Elite',serif;min-height:100vh}
+  body{background-image:
+    radial-gradient(circle at 20% 0%,rgba(201,162,75,.18) 0%,transparent 50%),
+    radial-gradient(circle at 80% 100%,rgba(168,35,29,.15) 0%,transparent 50%),
+    repeating-linear-gradient(45deg,transparent 0,transparent 40px,rgba(255,255,255,.012) 40px,rgba(255,255,255,.012) 42px),
+    linear-gradient(180deg,#0d0703 0%,#1a0d05 100%)
+  }
+  /* String of festival lights */
+  .lights{position:relative;height:30px;display:flex;justify-content:space-around;align-items:center;margin:8px 0;border-top:1px dashed rgba(201,162,75,.3)}
+  .lights span{width:10px;height:10px;border-radius:50%;display:block;animation:flicker 2s infinite alternate}
+  .lights span:nth-child(odd){background:radial-gradient(circle,#ffd966,#ff8c1a);box-shadow:0 0 10px #ffd966}
+  .lights span:nth-child(even){background:radial-gradient(circle,#ff6b6b,#a8231d);box-shadow:0 0 8px #ff6b6b}
+  .lights span:nth-child(3n){animation-delay:.5s}
+  .lights span:nth-child(5n){animation-delay:1s}
+  @keyframes flicker{0%,80%{opacity:1}90%{opacity:.4}100%{opacity:.9}}
+  /* Header */
+  header.fair-head{text-align:center;padding:30px 16px 10px;max-width:1100px;margin:0 auto;position:relative}
+  .fair-head h1{font-family:'Rye',serif;font-size:clamp(48px,9vw,96px);color:var(--red);margin:0;letter-spacing:1px;line-height:.95;text-shadow:3px 3px 0 var(--wood-dark),6px 6px 0 rgba(0,0,0,.3)}
+  .fair-head h1 .sub{display:block;color:var(--navy);font-size:.6em;margin-top:6px}
+  .fair-head .tagline{font-family:'Bebas Neue',sans-serif;font-size:clamp(14px,2vw,18px);color:var(--gold-bright);background:var(--red-dark);display:inline-block;padding:6px 18px;letter-spacing:3px;margin-top:14px;border:2px solid var(--gold);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  /* Main grid layout */
+  main{max-width:1100px;margin:0 auto;padding:20px 16px 60px;display:grid;grid-template-columns:1fr;gap:24px}
+  @media(min-width:780px){main{grid-template-columns:1.4fr 1fr}}
+  /* Card base — wooden poster style */
+  .poster{background:var(--cream);color:var(--ink);border:8px double var(--wood);border-radius:6px;padding:22px 22px 26px;box-shadow:var(--shadow);position:relative}
+  .poster::before{content:'';position:absolute;inset:4px;border:1px solid rgba(58,38,22,.25);border-radius:3px;pointer-events:none}
+  .poster h2{font-family:'Rye',serif;color:var(--red);font-size:28px;margin:0 0 18px;text-align:center;border-bottom:3px solid var(--wood);padding-bottom:10px}
+  /* Champion box */
+  .champion-card{grid-column:1/-1;text-align:center;padding:30px 22px}
+  .champion-card h2{font-size:32px}
+  .champ-name{font-family:'Rye',serif;font-size:clamp(34px,5vw,52px);color:var(--navy);margin:14px 0 4px;letter-spacing:1px}
+  .champ-score{font-family:'Anton',sans-serif;font-size:clamp(36px,5vw,56px);color:var(--red);line-height:1}
+  .champ-score small{font-family:'Special Elite',serif;font-size:.35em;color:var(--ink);letter-spacing:2px;display:block;margin-top:6px}
+  .champ-empty{font-family:'Special Elite',serif;color:rgba(42,28,16,.6);font-style:italic;padding:20px 0}
+  /* Leaderboard */
+  .lb-list{list-style:none;padding:0;margin:0;font-family:'JetBrains Mono',monospace}
+  .lb-list li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px dashed rgba(58,38,22,.3);font-size:15px}
+  .lb-list li:last-child{border-bottom:none}
+  .lb-list .pos{font-family:'Rye',serif;font-size:20px;color:var(--red);text-align:center}
+  .lb-list .pos.top1{color:var(--gold);text-shadow:1px 1px 0 var(--wood-dark)}
+  .lb-list .pos.top2{color:#9a9aa6}
+  .lb-list .pos.top3{color:#cd7f32}
+  .lb-list .name{font-weight:700;color:var(--ink)}
+  .lb-list .score{font-weight:700;color:var(--navy)}
+  .lb-empty{text-align:center;padding:30px 0;color:rgba(42,28,16,.6);font-style:italic}
+  /* House record poster */
+  .record-card{background:linear-gradient(180deg,var(--navy) 0%,#0c1428 100%);color:var(--cream);text-align:center}
+  .record-card::before{border-color:rgba(245,233,200,.2)}
+  .record-card h2{color:var(--gold-bright);border-bottom-color:rgba(201,162,75,.4)}
+  .record-trophy{font-size:54px;margin:0 0 10px}
+  .record-name{font-family:'Rye',serif;font-size:32px;color:var(--gold-bright);margin:8px 0 4px}
+  .record-score{font-family:'Anton',sans-serif;font-size:44px;color:var(--cream);line-height:1}
+  .record-date{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(245,233,200,.6);margin-top:8px;letter-spacing:2px}
+  /* Rules box */
+  .rules h3{font-family:'Rye',serif;color:var(--red-dark);font-size:16px;margin:14px 0 8px;border-left:4px solid var(--red);padding-left:10px}
+  .rules ul{list-style:none;padding:0;margin:0;font-size:13px;line-height:1.55}
+  .rules ul li{padding:2px 0}
+  /* Compact grid layout for slot lists — 5 per row (numeric) / 5 in one row (challenges) */
+  .rules-slot-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 4px}
+  .rules-slot-cell{background:rgba(58,38,22,.06);border:1px solid rgba(58,38,22,.2);border-radius:4px;padding:6px 2px;text-align:center;font-family:'Anton',sans-serif;line-height:1.1}
+  .rules-slot-cell b{display:block;font-size:18px;color:var(--red);letter-spacing:0}
+  .rules-slot-cell small{display:block;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--ink);opacity:.6;margin-top:2px}
+  .rules-slot-cell.jackpot{background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);border-color:var(--red-dark)}
+  .rules-slot-cell.jackpot b,.rules-slot-cell.jackpot small{color:var(--cream);opacity:1}
+  /* Challenges compact chips */
+  .rules-ch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 4px}
+  .rules-ch-chip{background:rgba(168,35,29,.05);border:1px solid rgba(168,35,29,.3);border-radius:5px;padding:8px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1}
+  .rules-ch-chip .rc-emoji{font-size:22px;line-height:1}
+  .rules-ch-chip .rc-name{font-family:'Anton',sans-serif;font-size:11px;letter-spacing:1px;color:var(--red)}
+  .rules-note{font-size:12px;color:rgba(42,28,16,.7);text-align:center;margin-top:12px;padding-top:10px;border-top:1px dotted rgba(58,38,22,.2);font-style:italic}
+  /* History */
+  .history-list{list-style:none;padding:0;margin:0;font-family:'JetBrains Mono',monospace;font-size:13px}
+  .history-list li{padding:0;border-bottom:1px dashed rgba(58,38,22,.25)}
+  .history-list li:last-child{border-bottom:none}
+  .history-list .hist-head{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:10px 6px;cursor:pointer;user-select:none;transition:.15s}
+  .history-list .hist-head:hover{background:rgba(168,35,29,.05)}
+  .history-list .hist-toggle{font-family:'Rye',serif;color:var(--red);font-size:14px;width:18px;text-align:center;transition:transform .2s}
+  .history-list .hist-toggle.open{transform:rotate(90deg)}
+  .history-list .date{color:rgba(42,28,16,.6);font-size:11px;letter-spacing:1px}
+  .history-list .winner{color:var(--ink);font-weight:700}
+  .history-list .pts{color:var(--red);font-weight:700}
+  .history-list .hist-body{display:none;padding:6px 10px 12px 30px;background:rgba(255,255,255,.4)}
+  .history-list .hist-body.open{display:block}
+  .history-list .hist-body ol{list-style:none;padding:0;margin:0}
+  .history-list .hist-body ol li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;padding:4px 0;border:none;font-size:12px}
+  .history-list .hist-body .pos{font-family:'Rye',serif;color:var(--red);font-size:13px;text-align:center}
+  .history-list .hist-body .pos.p1{color:var(--gold);text-shadow:1px 1px 0 var(--wood-dark)}
+  .history-list .hist-body .pos.p2{color:#9a9aa6}
+  .history-list .hist-body .pos.p3{color:#cd7f32}
+  .history-list .hist-body .h-name{color:var(--ink)}
+  .history-list .hist-body .h-score{font-family:'Anton',sans-serif;color:var(--navy);font-size:14px}
+  /* Lifetime all-time ranking (cross-era) */
+  .lifetime-card{background:linear-gradient(180deg,#0f1a26 0%,#1b2a4e 100%);color:var(--cream);border-color:var(--gold)}
+  .lifetime-card::before{border-color:rgba(245,233,200,.15)}
+  .lifetime-card h2{color:var(--gold-bright);border-bottom-color:rgba(201,162,75,.4)}
+  .lifetime-card h2 .lt-subbadge{font-family:'JetBrains Mono',monospace;font-size:.45em;letter-spacing:2px;color:var(--gold);vertical-align:middle;margin-left:8px;padding:3px 8px;background:rgba(201,162,75,.15);border-radius:4px}
+  .lifetime-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,233,200,.65);letter-spacing:1px;text-align:center;margin:0 0 16px;line-height:1.7}
+  .lifetime-sub strong{color:var(--gold-bright)}
+  .lifetime-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 18px}
+  .lifetime-stats .lt-stat{background:rgba(0,0,0,.35);border:1px solid rgba(201,162,75,.25);border-radius:6px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}
+  .lifetime-stats .lt-stat .lt-stat-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:rgba(245,233,200,.55);text-transform:uppercase}
+  .lifetime-stats .lt-stat .lt-stat-value{font-family:'Anton',sans-serif;font-size:22px;color:var(--gold-bright);line-height:1}
+  .lifetime-list{list-style:none;padding:0;margin:0;font-family:'JetBrains Mono',monospace}
+  .lifetime-list li{display:grid;grid-template-columns:36px 1fr auto auto;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px dashed rgba(245,233,200,.15);font-size:14px;color:var(--cream)}
+  .lifetime-list li:last-child{border-bottom:none}
+  .lifetime-list li.top1{background:linear-gradient(90deg,rgba(201,162,75,.15) 0%,transparent 100%);border-left:3px solid var(--gold-bright);padding-left:8px}
+  .lifetime-list li.top2{background:linear-gradient(90deg,rgba(200,200,208,.08) 0%,transparent 100%)}
+  .lifetime-list li.top3{background:linear-gradient(90deg,rgba(205,127,50,.1) 0%,transparent 100%)}
+  .lifetime-list .lt-pos{font-family:'Anton',sans-serif;font-size:22px;color:var(--gold);text-align:center;line-height:1}
+  .lifetime-list li.top1 .lt-pos{color:var(--gold-bright);font-size:26px}
+  .lifetime-list li.top2 .lt-pos{color:#c8c8d0}
+  .lifetime-list li.top3 .lt-pos{color:#cd7f32}
+  .lifetime-list .lt-name{display:block;font-weight:700;color:var(--cream);font-size:14px;word-break:break-word}
+  .lifetime-list .lt-eras{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle;font-size:12px}
+  .lifetime-list .lt-meta{display:block;font-size:10px;color:rgba(245,233,200,.55);letter-spacing:1px;margin-top:2px}
+  .lifetime-list .lt-score{font-family:'Anton',sans-serif;color:var(--gold-bright);font-size:20px}
+  .lifetime-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,233,200,.45);text-align:center;padding-top:12px;margin-top:12px;border-top:1px dashed rgba(245,233,200,.15);letter-spacing:1px;line-height:1.6}
+
+  /* Past months — collapsible frozen Hall of Fame for each closed month */
+  .past-months-wrap{margin:22px 0 0;padding-top:18px;border-top:1px dashed rgba(245,233,200,.2)}
+  .past-months-head{font-family:'Rye',serif;color:var(--gold-bright);font-size:16px;text-align:center;margin:0 0 12px;letter-spacing:1px}
+  .past-month-block{background:rgba(0,0,0,.35);border:1px solid rgba(245,233,200,.15);border-radius:8px;padding:12px 14px;margin:0 0 10px;color:var(--cream)}
+  .past-month-block:last-child{margin-bottom:0}
+  .past-month-block summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;outline:none}
+  .past-month-block summary::-webkit-details-marker{display:none}
+  .past-month-block summary .pm-title{font-family:'Rye',serif;font-size:16px;color:var(--gold-bright)}
+  .past-month-block summary .pm-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,233,200,.55);letter-spacing:1px;text-transform:uppercase}
+  .past-month-block summary .pm-toggle{font-size:12px;color:var(--gold);transition:transform .2s}
+  .past-month-block[open] summary .pm-toggle{transform:rotate(90deg)}
+  .past-month-block .pm-body{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(245,233,200,.15)}
+  .past-month-block .pm-podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0}
+  @media(max-width:540px){.past-month-block .pm-podium{grid-template-columns:1fr}}
+  .past-month-block .pm-place{background:rgba(255,255,255,.05);border:1px solid rgba(245,233,200,.15);border-radius:6px;padding:8px;text-align:center}
+  .past-month-block .pm-medal{font-size:20px;line-height:1}
+  .past-month-block .pm-name{font-family:'Rye',serif;font-size:14px;color:var(--cream);margin:3px 0 2px;word-break:break-word}
+  .past-month-block .pm-score{font-family:'Anton',sans-serif;font-size:18px;color:var(--gold-bright)}
+  .past-month-block .pm-label{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(245,233,200,.5);letter-spacing:1px;margin-top:2px}
+  .past-month-block .pm-stats{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,233,200,.55);text-align:center;padding-top:8px;margin-top:6px;border-top:1px dashed rgba(245,233,200,.1)}
+
+  /* Era archive — collapsible frozen Hall of Fame for past eras (KEPT for backwards compat, no longer used) */
+  .era-archive-card{background:linear-gradient(180deg,#1a1108 0%,#221610 100%);color:var(--cream);border-color:rgba(245,233,200,.3)}
+  .era-archive-card::before{border-color:rgba(245,233,200,.1)}
+  .era-archive-card h2{color:rgba(245,233,200,.85);border-bottom-color:rgba(245,233,200,.25)}
+  .archive-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,233,200,.55);letter-spacing:1px;text-align:center;margin:0 0 18px;line-height:1.6}
+  .era-block{background:rgba(0,0,0,.35);border:1px solid rgba(245,233,200,.2);border-radius:8px;padding:14px 16px;margin:0 0 14px;color:var(--cream)}
+  .era-block:last-child{margin-bottom:0}
+  .era-block summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;outline:none}
+  .era-block summary::-webkit-details-marker{display:none}
+  .era-block summary .e-title{font-family:'Rye',serif;font-size:18px;color:var(--gold-bright)}
+  .era-block summary .e-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,233,200,.55);letter-spacing:1px;text-transform:uppercase}
+  .era-block summary .e-toggle{font-size:14px;color:var(--gold);transition:transform .2s}
+  .era-block[open] summary .e-toggle{transform:rotate(90deg)}
+  .era-block .e-body{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(245,233,200,.2)}
+  .era-block .e-podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 10px}
+  @media(max-width:540px){.era-block .e-podium{grid-template-columns:1fr}}
+  .era-block .e-place{background:rgba(255,255,255,.06);border:1px solid rgba(245,233,200,.2);border-radius:6px;padding:10px;text-align:center}
+  .era-block .e-place .e-medal{font-size:24px;line-height:1}
+  .era-block .e-place .e-name{font-family:'Rye',serif;font-size:16px;color:var(--cream);margin:4px 0 2px;word-break:break-word}
+  .era-block .e-place .e-score{font-family:'Anton',sans-serif;font-size:22px;color:var(--gold-bright)}
+  .era-block .e-place .e-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(245,233,200,.6);letter-spacing:1px;margin-top:3px}
+  .era-block .e-stats{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,233,200,.7);text-align:center;padding-top:6px;padding-bottom:8px;border-bottom:1px dashed rgba(245,233,200,.15)}
+  .era-block .e-section-head{font-family:'Rye',serif;font-size:14px;color:var(--gold-bright);letter-spacing:1px;margin:16px 0 4px;padding-bottom:4px;border-bottom:1px solid rgba(245,233,200,.2)}
+  .era-block .e-section-hint{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,233,200,.5);letter-spacing:1px;margin:0 0 8px;text-transform:none}
+  /* Rest of all-time leaderboard inside the era card */
+  .era-block .e-rest-list{list-style:none;padding:0;margin:0;font-family:'JetBrains Mono',monospace}
+  .era-block .e-rest-list li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px dashed rgba(245,233,200,.15);font-size:13px;color:var(--cream)}
+  .era-block .e-rest-list li:last-child{border-bottom:none}
+  .era-block .e-rest-list li.is-record{background:rgba(201,162,75,.08);border-radius:4px;padding-left:8px}
+  .era-block .e-rest-pos{font-family:'Anton',sans-serif;color:var(--gold);font-size:16px;text-align:center}
+  .era-block .e-rest-name{display:block;color:var(--cream)}
+  .era-block .e-rest-sessions{display:block;font-size:10px;color:rgba(245,233,200,.55);letter-spacing:1px;margin-top:1px}
+  .era-block .e-rest-score{font-family:'Anton',sans-serif;color:var(--gold-bright);font-size:16px}
+  .era-block .e-rec-tag{display:inline-block;font-size:8px;letter-spacing:1px;background:rgba(201,162,75,.2);color:var(--gold-bright);padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle}
+  /* Sessions list inside era */
+  .era-block .e-sessions-list{list-style:none;padding:0;margin:0;font-family:'JetBrains Mono',monospace}
+  .era-block .e-sessions-list > li{padding:0;border-bottom:1px dashed rgba(245,233,200,.15)}
+  .era-block .e-sessions-list > li:last-child{border-bottom:none}
+  .era-block .e-sessions-list details summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 4px;cursor:pointer;outline:none}
+  .era-block .e-sessions-list details summary::-webkit-details-marker{display:none}
+  .era-block .e-sessions-list .e-sess-tg{font-family:'Rye',serif;color:var(--gold);font-size:12px;width:14px;text-align:center;transition:transform .2s}
+  .era-block .e-sessions-list details[open] .e-sess-tg{transform:rotate(90deg)}
+  .era-block .e-sess-champion{display:block;font-weight:700;color:var(--cream);font-size:13px}
+  .era-block .e-sess-date{display:block;color:rgba(245,233,200,.55);font-size:10px;letter-spacing:1px;margin-top:1px}
+  .era-block .e-sess-pts{font-family:'Anton',sans-serif;color:var(--gold-bright);font-size:14px}
+  .era-block .e-sess-top{list-style:none;padding:6px 4px 10px 28px;margin:0;background:rgba(0,0,0,.25);border-radius:4px}
+  .era-block .e-sess-top li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:3px 0;border:none;font-size:12px;color:var(--cream)}
+  .era-block .e-sess-pos{font-family:'Anton',sans-serif;font-size:13px;color:var(--gold);text-align:center}
+  .era-block .e-sess-pos.p1{color:var(--gold-bright)}
+  .era-block .e-sess-pos.p2{color:#c8c8d0}
+  .era-block .e-sess-pos.p3{color:#cd7f32}
+  .era-block .e-sess-score{font-family:'Anton',sans-serif;color:var(--cream);font-size:13px}
+  .era-block .e-sess-empty{font-style:italic;color:rgba(245,233,200,.5);padding:6px;font-size:11px}
+
+  /* Game type badge in history list */
+  .hist-game-badge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;padding:2px 6px;border-radius:3px;background:rgba(168,35,29,.15);color:var(--red);margin-left:6px;vertical-align:middle;text-transform:uppercase;font-weight:700}
+
+  /* All-time accumulated leaderboard — Hall of Fame style */
+  .alltime-card{background:linear-gradient(180deg,#1f1408 0%,#2e1d0e 100%);color:var(--cream);border-color:var(--gold);grid-column:1/-1}
+  /* Classic podium: 1st on top (hero, centered, max-width), 2nd + 3rd side-by-side below */
+  .hof-podium-wrap{display:flex;flex-direction:column;gap:16px;align-items:center;margin:0 0 18px}
+  .hof-podium-wrap > *{width:100%}
+  .hof-podium-wrap .record-hero{max-width:720px;margin:0 auto}
+  .hof-podium-wrap .podium{max-width:620px;margin:0 auto}
+  .hof-podium-wrap .alltime-total{max-width:520px;margin:0 auto}
+  .alltime-card::before{border-color:rgba(245,233,200,.15)}
+  .alltime-card h2{color:var(--gold-bright);border-bottom-color:rgba(201,162,75,.4)}
+  .alltime-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,233,200,.65);letter-spacing:1px;text-align:center;margin:0 0 18px;line-height:1.6}
+  .alltime-sub strong{color:var(--gold-bright)}
+
+  /* Hero card — record holder (1st prize), full width, prominent */
+  .record-hero{position:relative;border-radius:12px;padding:24px 18px;text-align:center;margin:0 0 14px;overflow:hidden;background:radial-gradient(circle at 50% 0%,#ffeb99 0%,#f4d35e 30%,#c9a24b 65%,#8a6b1f 100%);border:3px solid #c08c10;box-shadow:0 10px 30px rgba(244,211,94,.25),inset 0 1px 0 rgba(255,255,255,.4)}
+  .record-hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,transparent 0%,#fff5b8 50%,transparent 100%);opacity:.7}
+  .record-hero::after{content:'1º PRÉMIO';position:absolute;top:8px;right:10px;font-family:'Anton',sans-serif;font-size:10px;letter-spacing:3px;color:rgba(13,7,3,.6);background:rgba(13,7,3,.08);padding:3px 8px;border-radius:4px}
+  .record-hero .hero-crown{font-size:42px;line-height:1;margin-bottom:4px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+  .record-hero .hero-title{font-family:'Rye',serif;font-size:13px;letter-spacing:3px;color:rgba(13,7,3,.7);margin:2px 0 8px;text-transform:uppercase}
+  .record-hero .hero-name{font-family:'Rye',serif;font-size:30px;line-height:1.1;color:#0d0703;text-shadow:0 1px 0 rgba(255,255,255,.25);word-break:break-all;margin:4px 0}
+  .record-hero .hero-score{font-family:'Anton',sans-serif;font-size:54px;line-height:1;color:#0d0703;margin:4px 0 2px;letter-spacing:1px}
+  .record-hero .hero-meta{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:rgba(13,7,3,.6);text-transform:uppercase;margin-top:6px}
+  .record-hero .hero-empty{font-family:'Special Elite',serif;color:rgba(13,7,3,.6);font-style:italic;padding:20px 0}
+
+  /* Podium — 2nd + 3rd prize cards (silver + bronze) */
+  .podium{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px;align-items:end}
+  .podium-empty{grid-column:1/-1;text-align:center;padding:30px 10px;color:rgba(245,233,200,.55);font-style:italic;font-family:'Special Elite',serif}
+  .podium-card{position:relative;border-radius:10px;padding:18px 14px;text-align:center;overflow:hidden;border:2px solid;transition:transform .2s}
+  .podium-card:hover{transform:translateY(-2px)}
+  .podium-card .medal{font-size:28px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+  .podium-card .place{font-family:'Rye',serif;font-size:14px;letter-spacing:2px;margin-bottom:4px;opacity:.9}
+  .podium-card .name{font-family:'Rye',serif;font-size:22px;line-height:1.1;margin:6px 0;color:#0d0703;text-shadow:0 1px 0 rgba(255,255,255,.2);word-break:break-all}
+  .podium-card .score{font-family:'Anton',sans-serif;font-size:34px;line-height:1;margin:6px 0 2px;color:#0d0703}
+  .podium-card .meta{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:rgba(13,7,3,.65);text-transform:uppercase;margin-top:8px}
+  .podium-card.silver{background:linear-gradient(180deg,#dfe2e8 0%,#a8acb6 100%);box-shadow:0 8px 24px rgba(168,172,182,.22),inset 0 1px 0 rgba(255,255,255,.3);border-color:#7a7f8a}
+  .podium-card.bronze{background:linear-gradient(180deg,#e8a87c 0%,#a05a2c 100%);box-shadow:0 8px 24px rgba(160,90,44,.25),inset 0 1px 0 rgba(255,255,255,.25);border-color:#7a3f1c}
+  .podium-card.silver::after,.podium-card.bronze::after{content:'PRÉMIO';position:absolute;top:6px;right:6px;font-family:'Anton',sans-serif;font-size:9px;letter-spacing:2px;color:rgba(13,7,3,.55);background:rgba(13,7,3,.08);padding:2px 6px;border-radius:3px}
+  @media(max-width:520px){.podium{grid-template-columns:1fr}.podium-card.silver{padding-top:18px}}
+
+  /* Total distributed - compact band */
+  .alltime-total{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.3);border:1px solid rgba(201,162,75,.3);border-radius:8px;padding:12px;margin:0 0 18px;gap:2px}
+  .alltime-total .at-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:rgba(245,233,200,.55)}
+  .alltime-total .at-value{font-family:'Anton',sans-serif;font-size:36px;line-height:1;color:var(--gold-bright);letter-spacing:1px}
+  .alltime-total .at-unit{font-family:'Special Elite',serif;font-size:11px;color:rgba(245,233,200,.6);margin-top:2px}
+
+  /* Rest of leaderboard */
+  .alltime-rest-head{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(245,233,200,.45);text-transform:uppercase;margin:0 0 6px;padding-bottom:6px;border-bottom:1px dashed rgba(245,233,200,.12)}
+  .alltime-list{list-style:none;padding:0;margin:0;font-family:'JetBrains Mono',monospace;font-size:13px}
+  .alltime-list li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed rgba(245,233,200,.1)}
+  .alltime-list li:last-child{border-bottom:none}
+  .alltime-list .at-pos{font-family:'Rye',serif;font-size:14px;color:rgba(245,233,200,.5);text-align:center}
+  .alltime-list .at-name{color:var(--cream);font-weight:700}
+  .alltime-list .at-sessions{font-size:9px;color:rgba(245,233,200,.4);letter-spacing:1px;display:block;font-weight:400;margin-top:2px}
+  .alltime-list .at-score{font-family:'Anton',sans-serif;font-size:16px;color:var(--gold-bright)}
+  .alltime-list li.is-record .at-name::after{content:'\1F451 RECORD';font-family:'Anton',sans-serif;font-size:9px;letter-spacing:1.5px;color:var(--gold-bright);background:rgba(244,211,94,.12);padding:2px 6px;border-radius:3px;margin-left:8px;display:inline-block}
+  .alltime-note{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(245,233,200,.5);letter-spacing:1px;text-align:center;margin:14px 0 0;line-height:1.6}
+
+  /* Footer */
+  footer.fair-foot{text-align:center;padding:30px 16px;border-top:1px dashed rgba(201,162,75,.3);font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(245,233,200,.5);letter-spacing:2px}
+  footer.fair-foot a{color:var(--gold-bright);text-decoration:none}
+  /* Section title bar */
+  .barraca-banner{background:url('/logo.png') center/contain no-repeat,linear-gradient(135deg,var(--red-dark) 0%,var(--red) 100%);background-blend-mode:multiply;padding:18px;text-align:center;border:3px solid var(--gold);max-width:1100px;margin:0 auto 16px}
+  .barraca-banner-title{font-family:'Rye',serif;color:var(--cream);font-size:clamp(20px,3vw,28px);text-shadow:2px 2px 0 var(--wood-dark);letter-spacing:2px}
+</style>
+</head>
+<body>
+  <div class="lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <header class="fair-head">
+    <h1>Barraca<span class="sub">da Feira</span></h1>
+    <div class="tagline">Acerta · Soma · Ri</div>
+  </header>
+
+  <main>
+    <!-- Champion card -->
+    <section class="poster champion-card" aria-label="Campeão da Festa">
+      <h2>👑 Campeão da Festa</h2>
+      <div id="champion">
+        <div class="champ-empty">A festa ainda não começou…</div>
+      </div>
+    </section>
+
+    <!-- Prémios do Mês — 3 prizes recomputed monthly. Past months collapsible below. -->
+    <section class="poster alltime-card" aria-label="Prémios do Mês">
+      <h2>🏆 Prémios · <span id="hofMonthLabel" style="color:var(--gold-bright)">—</span></h2>
+      <p class="alltime-sub">
+        <strong>1º Prémio</strong> à melhor score numa stream do mês · <strong>2º e 3º</strong> aos maiores acumuladores do mês.
+      </p>
+
+      <!-- Classic podium layout: 1º on top (centered), 2º+3º side by side below -->
+      <div class="hof-podium-wrap">
+        <div class="record-hero" id="recordHero">
+          <div class="hero-empty">À espera do primeiro recordista…</div>
+        </div>
+        <div class="podium" id="alltimePodium">
+          <div class="podium-empty">Sem dados all-time ainda.</div>
+        </div>
+        <div class="alltime-total">
+          <span class="at-label">TOTAL DISTRIBUÍDO</span>
+          <span class="at-value" id="alltimeTotalValue">0</span>
+          <span class="at-unit">pontos somados</span>
+        </div>
+      </div>
+
+      <!-- Rest of the leaderboard (below the row, full width) — this month, positions 4+ -->
+      <div class="alltime-rest-head">Ranking do M&ecirc;s &middot; restantes (sem os 3 do podium)</div>
+      <ol class="alltime-list" id="alltimeList">
+        <li class="lb-empty" style="border:none;display:block">—</li>
+      </ol>
+      <p class="alltime-note" id="alltimeNote"></p>
+
+      <!-- Meses anteriores — auto-arquivados quando o m&ecirc;s vira -->
+      <div id="pastMonthsWrap" class="past-months-wrap" style="display:none">
+        <div class="past-months-head">📆 Meses Anteriores</div>
+        <div id="pastMonthsList"></div>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="poster" aria-label="Top 10 Leaderboard">
+      <h2>🎯 Top 10 da Stream</h2>
+      <ol class="lb-list" id="leaderboard">
+        <li class="lb-empty" style="border:none;display:block">Sem jogadores na barraca.</li>
+      </ol>
+    </section>
+
+    <!-- Rules -->
+    <section class="poster rules" aria-label="Regras da Barraca">
+      <h2>📋 Regras da Barraca</h2>
+      <h3>Como se joga</h3>
+      <ul>
+        <li>🎫 <b>250 pontos = 1 bilhete</b> · compras uma jogada da roleta</li>
+        <li>🎡 Giras a roleta → o slot que sair é o teu resultado (aleatório)</li>
+        <li>🎲 <b>Sem redeems directos</b> — não escolhes o que sai</li>
+        <li>🏆 Quem tiver mais pontos no fim da stream = <b>Campeão</b></li>
+      </ul>
+      <h3>Como ganhas pontos</h3>
+      <ul>
+        <li>👁 Watch time · quanto mais tempo vês, mais pontos</li>
+        <li>⭐ Subs · pontos <b>x2</b></li>
+        <li>💎 <b>100 Bits</b> = 25 pontos</li>
+        <li>💶 <b>€1 Donation</b> = 25 pontos</li>
+      </ul>
+      <h3>Slots da Roleta · Pontos (10)</h3>
+      <div class="rules-slot-grid">
+        <div class="rules-slot-cell"><b>100</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>150</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>200</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>250</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>300</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>350</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>400</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>450</b><small>pts</small></div>
+        <div class="rules-slot-cell"><b>500</b><small>pts</small></div>
+        <div class="rules-slot-cell jackpot"><b>1000</b><small>JACKPOT</small></div>
+      </div>
+      <h3>Slots da Roleta · Challenges (5)</h3>
+      <div class="rules-ch-grid">
+        <div class="rules-ch-chip"><span class="rc-emoji">🥃</span><span class="rc-name">WHISKEY</span></div>
+        <div class="rules-ch-chip"><span class="rc-emoji">🌶️</span><span class="rc-name">CHILLI</span></div>
+        <div class="rules-ch-chip"><span class="rc-emoji">🍋</span><span class="rc-name">LEMON</span></div>
+        <div class="rules-ch-chip"><span class="rc-emoji">🌮</span><span class="rc-name">TORTILLA</span></div>
+        <div class="rules-ch-chip"><span class="rc-emoji">🍺</span><span class="rc-name">BEER</span></div>
+      </div>
+      <div class="rules-note">♻️ Pontos não acumulam entre streams (só o record persiste)</div>
+    </section>
+
+    <!-- All-time ranking — cross-era total accumulated points (reference only, no prizes) -->
+    <section class="poster lifetime-card" aria-label="Ranking All-Time" style="grid-column:1/-1">
+      <h2>🌟 Hall of Fame All-Time <span class="lt-subbadge">Todas as Eras</span></h2>
+      <p class="lifetime-sub">Total de pontos acumulados desde sempre, somando <strong>todas as eras</strong>. Sem pr&eacute;mios — s&oacute; refer&ecirc;ncia para veres quem est&aacute; a construir hist&oacute;ria na barraca.</p>
+      <div id="lifetimeStats" class="lifetime-stats">
+        <!-- Filled by render() -->
+      </div>
+      <ol class="lifetime-list" id="lifetimeList">
+        <li class="lb-empty" style="border:none;display:block;color:rgba(245,233,200,.5)">A carregar…</li>
+      </ol>
+      <div class="lifetime-note" id="lifetimeNote"></div>
+    </section>
+
+    <!-- Stream history — full width, shows every archived session (all months, all eras) -->
+    <section class="poster" aria-label="Histórico de Streams" style="grid-column:1/-1">
+      <h2>📜 Histórico</h2>
+      <ul class="history-list" id="history">
+        <li class="lb-empty" style="border:none;display:block">Nenhuma stream arquivada.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="fair-foot">
+    <div>BARRACA DA FEIRA · <a href="https://rickrattle.com">RICKRATTLE.COM</a> · A FESTA VEM AÍ!</div>
+  </footer>
+
+  <script>
+    // Página estática — sem ligação à base de dados. Snapshot congelado em 2026-09-28,
+    // capturado de /api/barraca/state antes de a competição/calculadora ser desligada.
+    const BARRACA_STATE = {
+      "current": { "active": true, "startedAt": "2026-09-02T09:02:06.015Z", "endedAt": null, "players": [] },
+      "currentEra": "dartboard",
+      "history": [
+        { "date": "2026-08-29T01:01:05.540Z", "startedAt": "2026-08-28T20:01:43.335Z", "endedAt": "2026-08-29T01:01:05.540Z", "champion": "rimi_94", "score": 1650, "gameType": "ball", "topPlayers": [
+          { "name": "rimi_94", "score": 1650, "lastActivity": "2026-08-28T22:14:29.035Z" },
+          { "name": "dr0pe87", "score": 950, "lastActivity": "2026-08-28T22:44:14.121Z" },
+          { "name": "mosilva12", "score": 550, "lastActivity": "2026-08-28T22:12:40.498Z" },
+          { "name": "xblackhulk07", "score": 350, "lastActivity": "2026-08-29T00:49:04.996Z" },
+          { "name": "Kuraudiu", "score": 200, "lastActivity": "2026-08-29T00:49:38.591Z" }
+        ]},
+        { "date": "2026-08-26T23:09:26.957Z", "startedAt": "2026-08-26T19:57:24.066Z", "endedAt": "2026-08-26T23:09:26.957Z", "champion": "dr0pe87", "score": 6200, "gameType": "ball", "topPlayers": [
+          { "name": "dr0pe87", "score": 6200, "lastActivity": "2026-08-26T22:59:23.496Z" },
+          { "name": "kubatas88", "score": 3700, "lastActivity": "2026-08-26T22:20:06.570Z" },
+          { "name": "rimi_94", "score": 2200, "lastActivity": "2026-08-26T22:13:50.254Z" },
+          { "name": "zedoscaesofroad", "score": 1200, "lastActivity": "2026-08-26T21:53:14.110Z" },
+          { "name": "xblackhulk07", "score": 450, "lastActivity": "2026-08-26T22:22:54.128Z" },
+          { "name": "tatobarradas15", "score": 200, "lastActivity": "2026-08-26T22:13:04.735Z" }
+        ]},
+        { "date": "2026-08-24T23:19:58.324Z", "startedAt": "2026-08-24T20:11:39.365Z", "endedAt": "2026-08-24T23:19:58.324Z", "champion": "tatobarradas15", "score": 3700, "gameType": "ball", "topPlayers": [
+          { "name": "tatobarradas15", "score": 3700, "lastActivity": "2026-08-24T22:43:46.135Z" },
+          { "name": "kubatas88", "score": 2550, "lastActivity": "2026-08-24T21:59:41.814Z" },
+          { "name": "dr0pe87", "score": 1400, "lastActivity": "2026-08-24T22:24:03.065Z" },
+          { "name": "WhiteSkaar", "score": 1150, "lastActivity": "2026-08-24T23:00:47.126Z" },
+          { "name": "estella_angle", "score": 700, "lastActivity": "2026-08-24T22:59:42.972Z" },
+          { "name": "CarlosLopes87", "score": 650, "lastActivity": "2026-08-24T21:27:41.808Z" },
+          { "name": "deohanis", "score": 350, "lastActivity": "2026-08-24T22:25:51.531Z" }
+        ]},
+        { "date": "2026-08-22T00:32:41.028Z", "startedAt": "2026-08-21T21:05:57.617Z", "endedAt": "2026-08-22T00:32:41.028Z", "champion": "kubatas88", "score": 5250, "gameType": "ball", "topPlayers": [
+          { "name": "kubatas88", "score": 5250, "lastActivity": "2026-08-21T23:03:35.603Z" },
+          { "name": "estella_angle", "score": 2350, "lastActivity": "2026-08-21T23:04:43.021Z" },
+          { "name": "dr0pe87", "score": 1450, "lastActivity": "2026-08-21T23:05:42.853Z" },
+          { "name": "rimi_94", "score": 950, "lastActivity": "2026-08-21T23:31:00.115Z" },
+          { "name": "xblackhulk07", "score": 250, "lastActivity": "2026-08-21T21:17:47.724Z" }
+        ]},
+        { "date": "2026-08-19T23:47:56.595Z", "startedAt": "2026-08-18T00:41:08.446Z", "endedAt": "2026-08-19T23:47:56.595Z", "champion": "tatobarradas15", "score": 1900, "gameType": "ball", "topPlayers": [
+          { "name": "tatobarradas15", "score": 1900, "lastActivity": "2026-08-19T21:46:11.344Z" },
+          { "name": "dr0pe87", "score": 1350, "lastActivity": "2026-08-19T22:08:28.618Z" },
+          { "name": "kubatas88", "score": 1100, "lastActivity": "2026-08-19T22:04:20.769Z" },
+          { "name": "mashazinha_", "score": 1050, "lastActivity": "2026-08-19T21:45:47.006Z" },
+          { "name": "dmzPT1982", "score": 1000, "lastActivity": "2026-08-19T21:46:34.618Z" },
+          { "name": "CarlosLopes87", "score": 650, "lastActivity": "2026-08-19T23:32:23.021Z" },
+          { "name": "Kuraudiu", "score": 500, "lastActivity": "2026-08-19T20:43:10.072Z" },
+          { "name": "xblackhulk07", "score": 500, "lastActivity": "2026-08-19T23:30:45.290Z" },
+          { "name": "rimi_94", "score": 450, "lastActivity": "2026-08-19T23:31:57.325Z" },
+          { "name": "kenpa_games", "score": 150, "lastActivity": "2026-08-19T22:04:39.467Z" }
+        ]},
+        { "date": "2026-08-18T00:24:19.949Z", "startedAt": "2026-08-17T21:40:55.716Z", "endedAt": "2026-08-18T00:24:19.949Z", "champion": "rimi_94", "score": 20250, "gameType": "ball", "topPlayers": [
+          { "name": "rimi_94", "score": 20250, "lastActivity": "2026-08-18T00:08:34.841Z" },
+          { "name": "dr0pe87", "score": 1300, "lastActivity": "2026-08-17T22:15:44.208Z" },
+          { "name": "kubatas88", "score": 1250, "lastActivity": "2026-08-17T22:28:24.461Z" },
+          { "name": "mashazinha_", "score": 800, "lastActivity": "2026-08-17T21:57:53.519Z" },
+          { "name": "mosilva12", "score": 300, "lastActivity": "2026-08-17T22:16:15.816Z" },
+          { "name": "xblackhulk07", "score": 100, "lastActivity": "2026-08-17T22:31:29.271Z" }
+        ]},
+        { "date": "2026-08-12T23:30:49.786Z", "startedAt": "2026-08-12T19:51:41.996Z", "endedAt": "2026-08-12T23:30:49.786Z", "champion": "estella_angle", "score": 3750, "gameType": "ball", "topPlayers": [
+          { "name": "estella_angle", "score": 3750, "lastActivity": "2026-08-12T23:18:16.318Z" },
+          { "name": "mosilva12", "score": 3450, "lastActivity": "2026-08-12T22:48:53.225Z" },
+          { "name": "rimi_94", "score": 3200, "lastActivity": "2026-08-12T23:25:21.980Z" },
+          { "name": "CesarCardoso25", "score": 2000, "lastActivity": "2026-08-12T20:35:59.728Z" },
+          { "name": "dr0pe87", "score": 1200, "lastActivity": "2026-08-12T22:46:43.678Z" },
+          { "name": "WhiteSkaar", "score": 1000, "lastActivity": "2026-08-12T22:46:13.842Z" },
+          { "name": "drahid01288", "score": 950, "lastActivity": "2026-08-12T22:47:42.251Z" },
+          { "name": "fallgon6", "score": 300, "lastActivity": "2026-08-12T22:47:18.312Z" },
+          { "name": "kubatas88", "score": 250, "lastActivity": "2026-08-12T21:34:02.460Z" },
+          { "name": "GappaTTV", "score": 200, "lastActivity": "2026-08-12T20:34:33.788Z" }
+        ]},
+        { "date": "2026-08-10T23:14:34.690Z", "startedAt": "2026-08-10T19:54:24.127Z", "endedAt": "2026-08-10T23:14:34.690Z", "champion": "tatobarradas15", "score": 4200, "gameType": "ball", "topPlayers": [
+          { "name": "tatobarradas15", "score": 4200, "lastActivity": "2026-08-10T22:52:42.845Z" },
+          { "name": "kubatas88", "score": 2900, "lastActivity": "2026-08-10T22:53:36.549Z" },
+          { "name": "Kuraudiu", "score": 1450, "lastActivity": "2026-08-10T20:44:45.087Z" },
+          { "name": "mashazinha_", "score": 1200, "lastActivity": "2026-08-10T20:45:40.298Z" },
+          { "name": "zedoscaesofroad", "score": 1150, "lastActivity": "2026-08-10T20:53:32.927Z" },
+          { "name": "dr0pe87", "score": 1050, "lastActivity": "2026-08-10T22:19:28.140Z" },
+          { "name": "mosilva12", "score": 1050, "lastActivity": "2026-08-10T22:21:15.242Z" },
+          { "name": "dmzPT1982", "score": 950, "lastActivity": "2026-08-10T22:49:36.596Z" },
+          { "name": "lobomau_dois", "score": 850, "lastActivity": "2026-08-10T20:46:10.087Z" },
+          { "name": "estella_angle", "score": 750, "lastActivity": "2026-08-10T22:18:20.777Z" }
+        ]},
+        { "date": "2026-08-08T00:31:26.507Z", "startedAt": "2026-08-07T19:41:46.737Z", "endedAt": "2026-08-08T00:31:26.507Z", "champion": "GappaTTV", "score": 16000, "gameType": "ball", "topPlayers": [
+          { "name": "GappaTTV", "score": 16000, "lastActivity": "2026-08-08T00:05:36.699Z" },
+          { "name": "kenpa_games", "score": 4700, "lastActivity": "2026-08-07T20:55:38.869Z" },
+          { "name": "estella_angle", "score": 2000, "lastActivity": "2026-08-07T22:31:59.895Z" },
+          { "name": "dr0pe87", "score": 1550, "lastActivity": "2026-08-07T23:37:24.254Z" },
+          { "name": "rimi_94", "score": 1150, "lastActivity": "2026-08-07T20:32:37.945Z" },
+          { "name": "dmzPT1982", "score": 550, "lastActivity": "2026-08-07T20:58:15.347Z" },
+          { "name": "mosilva12", "score": 500, "lastActivity": "2026-08-07T21:58:11.280Z" },
+          { "name": "kubatas88", "score": 350, "lastActivity": "2026-08-07T20:32:03.888Z" },
+          { "name": "CesarCardoso25", "score": 300, "lastActivity": "2026-08-07T20:48:27.825Z" }
+        ]},
+        { "date": "2026-08-05T23:08:42.811Z", "startedAt": "2026-08-05T16:55:30.342Z", "endedAt": "2026-08-05T23:08:42.811Z", "champion": "dr0pe87", "score": 3350, "gameType": "ball", "topPlayers": [
+          { "name": "dr0pe87", "score": 3350, "lastActivity": "2026-08-05T22:55:52.717Z" },
+          { "name": "rimi_94", "score": 3150, "lastActivity": "2026-08-05T22:31:44.301Z" },
+          { "name": "estella_angle", "score": 2700, "lastActivity": "2026-08-05T22:55:29.955Z" },
+          { "name": "dmzPT1982", "score": 1750, "lastActivity": "2026-08-05T21:38:56.255Z" },
+          { "name": "kubatas88", "score": 1350, "lastActivity": "2026-08-05T21:43:00.536Z" },
+          { "name": "mosilva12", "score": 450, "lastActivity": "2026-08-05T21:42:35.669Z" },
+          { "name": "mashazinha_", "score": 250, "lastActivity": "2026-08-05T21:16:53.329Z" }
+        ]},
+        { "date": "2026-08-03T23:20:36.628Z", "startedAt": "2026-08-02T22:47:29.580Z", "endedAt": "2026-08-03T23:20:36.628Z", "champion": "rimi_94", "score": 6550, "gameType": "ball", "topPlayers": [
+          { "name": "rimi_94", "score": 6550, "lastActivity": "2026-08-03T22:53:51.593Z" },
+          { "name": "dmzPT1982", "score": 1950, "lastActivity": "2026-08-03T21:05:42.437Z" },
+          { "name": "mashazinha_", "score": 1400, "lastActivity": "2026-08-03T21:32:18.761Z" },
+          { "name": "dr0pe87", "score": 1250, "lastActivity": "2026-08-03T20:28:59.434Z" },
+          { "name": "estella_angle", "score": 1200, "lastActivity": "2026-08-03T22:53:37.339Z" },
+          { "name": "SlRF0X", "score": 1150, "lastActivity": "2026-08-03T20:39:39.762Z" },
+          { "name": "GappaTTV", "score": 1050, "lastActivity": "2026-08-03T20:36:45.195Z" },
+          { "name": "kubatas88", "score": 500, "lastActivity": "2026-08-03T20:44:56.475Z" },
+          { "name": "mosilva12", "score": 450, "lastActivity": "2026-08-03T20:49:07.366Z" }
+        ]},
+        { "date": "2026-08-01T18:11:55.647Z", "startedAt": "2026-08-01T11:30:49.061Z", "endedAt": "2026-08-01T18:11:55.647Z", "champion": "xblackhulk07", "score": 2350, "gameType": "wheel", "topPlayers": [
+          { "name": "xblackhulk07", "score": 2350, "lastActivity": "2026-08-01T16:26:24.598Z" },
+          { "name": "mashazinha_", "score": 850, "lastActivity": "2026-08-01T17:18:05.461Z" },
+          { "name": "SlRF0X", "score": 550, "lastActivity": "2026-08-01T16:06:32.093Z" },
+          { "name": "GappaTTV", "score": 500, "lastActivity": "2026-08-01T16:26:40.666Z" },
+          { "name": "Kuraudiu", "score": 500, "lastActivity": "2026-08-01T17:31:04.636Z" },
+          { "name": "kubatas88", "score": 400, "lastActivity": "2026-08-01T16:27:00.144Z" },
+          { "name": "rick__rattle", "score": 100, "lastActivity": "2026-08-01T18:01:36.692Z" }
+        ]},
+        { "date": "2026-07-29T22:53:11.557Z", "startedAt": "2026-07-29T20:25:28.497Z", "endedAt": "2026-07-29T22:53:11.557Z", "champion": "kubatas88", "score": 1350, "gameType": "wheel", "topPlayers": [
+          { "name": "kubatas88", "score": 1350, "lastActivity": "2026-07-29T22:05:45.383Z" },
+          { "name": "rimi_94", "score": 750, "lastActivity": "2026-07-29T22:35:25.570Z" },
+          { "name": "mashazinha_", "score": 600, "lastActivity": "2026-07-29T21:33:56.535Z" },
+          { "name": "xblackhulk07", "score": 600, "lastActivity": "2026-07-29T22:40:57.121Z" },
+          { "name": "dmzPT1982", "score": 250, "lastActivity": "2026-07-29T21:45:32.563Z" },
+          { "name": "lobomau_dois", "score": 250, "lastActivity": "2026-07-29T21:42:30.670Z" },
+          { "name": "estella_angle", "score": 150, "lastActivity": "2026-07-29T21:54:40.913Z" },
+          { "name": "GappaTTV", "score": 150, "lastActivity": "2026-07-29T21:29:33.058Z" },
+          { "name": "mosilva12", "score": 0, "lastActivity": "2026-07-29T22:36:18.022Z" },
+          { "name": "ティアギート (tiago_utada)", "score": 0, "lastActivity": "2026-07-29T22:37:55.185Z" }
+        ]},
+        { "date": "2026-07-27T23:38:56.547Z", "startedAt": "2026-07-25T22:25:30.195Z", "endedAt": "2026-07-27T23:38:56.547Z", "champion": "xblackhulk07", "score": 5850, "gameType": "wheel", "topPlayers": [
+          { "name": "xblackhulk07", "score": 5850, "lastActivity": "2026-07-27T23:34:36.331Z" },
+          { "name": "Rimi_94", "score": 3050, "lastActivity": "2026-07-27T23:34:16.779Z" },
+          { "name": "estella_angle", "score": 2900, "lastActivity": "2026-07-27T23:31:47.278Z" },
+          { "name": "dmzPT1982", "score": 1250, "lastActivity": "2026-07-27T21:12:43.394Z" },
+          { "name": "kubatas88", "score": 1150, "lastActivity": "2026-07-27T22:07:48.248Z" },
+          { "name": "lobomau_dois", "score": 1150, "lastActivity": "2026-07-27T20:38:25.148Z" },
+          { "name": "ashelandre", "score": 800, "lastActivity": "2026-07-27T23:30:47.469Z" },
+          { "name": "mashazinha_", "score": 650, "lastActivity": "2026-07-27T20:57:04.314Z" },
+          { "name": "Kuraudiu", "score": 550, "lastActivity": "2026-07-27T21:14:32.928Z" },
+          { "name": "mosilva12", "score": 500, "lastActivity": "2026-07-27T23:04:18.554Z" }
+        ]},
+        { "date": "2026-07-25T00:35:38.992Z", "startedAt": "2026-07-23T14:32:46.236Z", "endedAt": "2026-07-25T00:35:38.992Z", "champion": "kenpa_games", "score": 5150, "gameType": "wheel", "topPlayers": [
+          { "name": "kenpa_games", "score": 5150, "lastActivity": "2026-07-24T23:26:09.985Z" },
+          { "name": "CesarCardoso25", "score": 2050, "lastActivity": "2026-07-24T23:30:41.303Z" },
+          { "name": "estella_angle", "score": 1800, "lastActivity": "2026-07-24T23:26:49.946Z" },
+          { "name": "kubatas88", "score": 1500, "lastActivity": "2026-07-24T23:30:18.507Z" },
+          { "name": "xblackhulk07", "score": 650, "lastActivity": "2026-07-24T22:05:18.056Z" },
+          { "name": "GappaTTV", "score": 550, "lastActivity": "2026-07-24T21:28:10.087Z" },
+          { "name": "kenpa", "score": 500, "lastActivity": "2026-07-24T21:29:40.321Z" },
+          { "name": "Rimi_94", "score": 200, "lastActivity": "2026-07-24T22:07:26.742Z" }
+        ]},
+        { "date": "2026-07-22T23:01:16.745Z", "startedAt": "2026-07-21T15:07:34.466Z", "endedAt": "2026-07-22T23:01:16.745Z", "champion": "mashazinha_", "score": 950, "gameType": "wheel", "topPlayers": [
+          { "name": "mashazinha_", "score": 950, "lastActivity": "2026-07-22T22:28:46.553Z" },
+          { "name": "mosilva12", "score": 500, "lastActivity": "2026-07-22T20:48:01.377Z" },
+          { "name": "lobomau_dois", "score": 300, "lastActivity": "2026-07-22T20:32:05.011Z" },
+          { "name": "kubatas88", "score": 100, "lastActivity": "2026-07-22T21:48:57.188Z" }
+        ]},
+        { "date": "2026-07-20T23:03:33.963Z", "startedAt": "2026-07-20T19:56:06.812Z", "endedAt": "2026-07-20T23:03:33.963Z", "champion": "kuraudiu", "score": 2050, "gameType": "wheel", "topPlayers": [
+          { "name": "kuraudiu", "score": 2050, "lastActivity": "2026-07-20T22:53:49.748Z" },
+          { "name": "kubatas88", "score": 1550, "lastActivity": "2026-07-20T22:09:14.896Z" },
+          { "name": "tiago_utada", "score": 1300, "lastActivity": "2026-07-20T22:52:27.420Z" },
+          { "name": "fallgon6", "score": 1200, "lastActivity": "2026-07-20T21:22:37.154Z" },
+          { "name": "lobomau_dois", "score": 900, "lastActivity": "2026-07-20T21:11:41.026Z" },
+          { "name": "GappaTTV", "score": 500, "lastActivity": "2026-07-20T21:10:53.285Z" },
+          { "name": "MetalCookGaming", "score": 300, "lastActivity": "2026-07-20T22:42:18.161Z" }
+        ]},
+        { "date": "2026-07-17T23:29:38.109Z", "startedAt": "2026-07-17T16:58:19.857Z", "endedAt": "2026-07-17T23:29:38.109Z", "champion": "tenminato", "score": 3500, "gameType": "wheel", "topPlayers": [
+          { "name": "tenminato", "score": 3500, "lastActivity": "2026-07-17T22:59:41.997Z" },
+          { "name": "kubatas88", "score": 2150, "lastActivity": "2026-07-17T21:03:51.478Z" },
+          { "name": "lobomau_dois", "score": 1500, "lastActivity": "2026-07-17T21:01:00.274Z" },
+          { "name": "GappaTTV", "score": 750, "lastActivity": "2026-07-17T21:16:20.688Z" },
+          { "name": "kenpa_games", "score": 450, "lastActivity": "2026-07-17T21:20:07.276Z" },
+          { "name": "ashelandre", "score": 100, "lastActivity": "2026-07-17T21:15:29.632Z" }
+        ]},
+        { "date": "2026-07-15T23:00:57.535Z", "startedAt": "2026-07-15T20:20:45.735Z", "endedAt": "2026-07-15T23:00:57.535Z", "champion": "GappaTTV", "score": 1500, "gameType": "wheel", "topPlayers": [
+          { "name": "GappaTTV", "score": 1500, "lastActivity": "2026-07-15T22:16:05.380Z" },
+          { "name": "kubatas88", "score": 450, "lastActivity": "2026-07-15T20:30:37.875Z" },
+          { "name": "tiago_utada", "score": 450, "lastActivity": "2026-07-15T20:55:54.026Z" },
+          { "name": "lobomau_dois", "score": 350, "lastActivity": "2026-07-15T20:25:35.869Z" }
+        ]},
+        { "date": "2026-07-13T23:16:29.869Z", "startedAt": "2026-07-13T20:03:06.887Z", "endedAt": "2026-07-13T23:16:29.869Z", "champion": "Kuraudiu", "score": 2200, "gameType": "wheel", "topPlayers": [
+          { "name": "Kuraudiu", "score": 2200, "lastActivity": "2026-07-13T22:32:43.111Z" },
+          { "name": "GappaTTV", "score": 1800, "lastActivity": "2026-07-13T22:31:15.197Z" },
+          { "name": "kubatas88", "score": 600, "lastActivity": "2026-07-13T22:09:31.854Z" },
+          { "name": "xblackhulk07", "score": 550, "lastActivity": "2026-07-13T20:52:33.169Z" },
+          { "name": "CesarCardoso25", "score": 450, "lastActivity": "2026-07-13T20:53:40.851Z" },
+          { "name": "lobomau_dois", "score": 250, "lastActivity": "2026-07-13T20:29:37.332Z" },
+          { "name": "MetalCookGaming", "score": 200, "lastActivity": "2026-07-13T22:11:54.005Z" }
+        ]},
+        { "date": "2026-07-09T23:42:06.078Z", "startedAt": "2026-07-07T15:18:40.316Z", "endedAt": "2026-07-09T23:42:06.078Z", "champion": "dmzPT1982", "score": 2950, "gameType": "wheel", "topPlayers": [
+          { "name": "dmzPT1982", "score": 2950, "lastActivity": "2026-07-09T21:24:20.815Z" },
+          { "name": "kubatas88", "score": 1500, "lastActivity": "2026-07-09T21:29:28.112Z" },
+          { "name": "lobomau_dois", "score": 1250, "lastActivity": "2026-07-09T21:48:45.542Z" },
+          { "name": "xblackhulk07", "score": 1200, "lastActivity": "2026-07-09T23:03:35.217Z" },
+          { "name": "GappaTTV", "score": 1000, "lastActivity": "2026-07-09T22:02:38.348Z" },
+          { "name": "mashazinha_", "score": 400, "lastActivity": "2026-07-09T20:21:30.054Z" },
+          { "name": "CarlosLopes87", "score": 300, "lastActivity": "2026-07-09T21:22:34.196Z" }
+        ]},
+        { "date": "2026-07-04T01:09:48.040Z", "startedAt": "2026-07-03T20:43:45.976Z", "endedAt": "2026-07-04T01:09:48.040Z", "champion": "tenminato", "score": 4100, "gameType": "wheel", "topPlayers": [
+          { "name": "tenminato", "score": 4100, "lastActivity": "2026-07-04T00:30:57.543Z" },
+          { "name": "GappaTTV", "score": 2850, "lastActivity": "2026-07-04T00:05:02.865Z" },
+          { "name": "kubatas88", "score": 2750, "lastActivity": "2026-07-04T00:16:04.598Z" },
+          { "name": "Kuraudiu", "score": 1800, "lastActivity": "2026-07-04T00:27:12.519Z" },
+          { "name": "lobomau_dois", "score": 1750, "lastActivity": "2026-07-03T21:37:39.783Z" },
+          { "name": "mashazinha_", "score": 1100, "lastActivity": "2026-07-03T21:29:36.054Z" },
+          { "name": "CesarCardoso25", "score": 1050, "lastActivity": "2026-07-04T00:29:29.688Z" },
+          { "name": "kenpa_games", "score": 700, "lastActivity": "2026-07-03T22:10:14.743Z" },
+          { "name": "tiago_utada", "score": 600, "lastActivity": "2026-07-04T00:49:22.459Z" },
+          { "name": "CarlosLopes87", "score": 200, "lastActivity": "2026-07-03T21:23:42.711Z" }
+        ]},
+        { "date": "2026-07-01T23:16:13.907Z", "startedAt": "2026-07-01T20:33:14.798Z", "endedAt": "2026-07-01T23:16:13.907Z", "champion": "GappaTTV", "score": 2000, "gameType": "wheel", "topPlayers": [
+          { "name": "GappaTTV", "score": 2000, "lastActivity": "2026-07-01T23:15:02.088Z" },
+          { "name": "ashelandre", "score": 1650, "lastActivity": "2026-07-01T20:43:12.458Z" },
+          { "name": "lobomau_dois", "score": 1450, "lastActivity": "2026-07-01T20:51:29.038Z" },
+          { "name": "CarlosLopes87", "score": 1150, "lastActivity": "2026-07-01T22:25:53.303Z" },
+          { "name": "dmzPT1982", "score": 700, "lastActivity": "2026-07-01T21:22:44.820Z" },
+          { "name": "Dark_Tiger191", "score": 500, "lastActivity": "2026-07-01T21:23:10.783Z" },
+          { "name": "DarkTheFirstOne", "score": 500, "lastActivity": "2026-07-01T20:34:18.954Z" },
+          { "name": "kubatas88", "score": 100, "lastActivity": "2026-07-01T21:31:30.747Z" }
+        ]},
+        { "date": "2026-06-29T22:58:23.755Z", "startedAt": "2026-06-29T20:41:24.517Z", "endedAt": "2026-06-29T22:58:23.755Z", "champion": "GappaTTV", "score": 1790, "gameType": "dartboard", "topPlayers": [
+          { "name": "GappaTTV", "score": 1790, "lastActivity": "2026-06-29T22:35:56.140Z" },
+          { "name": "dmzpt1982", "score": 1110, "lastActivity": "2026-06-29T22:06:13.546Z" },
+          { "name": "dark_tiger191", "score": 390, "lastActivity": "2026-06-29T21:35:07.148Z" },
+          { "name": "mosilva12", "score": 280, "lastActivity": "2026-06-29T20:53:53.253Z" },
+          { "name": "kubatas88", "score": 240, "lastActivity": "2026-06-29T22:45:36.826Z" },
+          { "name": "lobomau_dois", "score": 240, "lastActivity": "2026-06-29T22:35:10.569Z" },
+          { "name": "DarkTheFirstOne", "score": 100, "lastActivity": "2026-06-29T22:06:58.302Z" }
+        ]},
+        { "date": "2026-06-26T23:41:33.623Z", "startedAt": "2026-06-26T23:11:55.857Z", "endedAt": "2026-06-26T23:41:33.623Z", "champion": "tatobarradas15", "score": 360, "gameType": "dartboard", "topPlayers": [
+          { "name": "tatobarradas15", "score": 360, "lastActivity": "2026-06-26T23:11:58.850Z" }
+        ]},
+        { "date": "2026-06-22T23:15:10.744Z", "startedAt": "2026-06-22T21:11:17.265Z", "endedAt": "2026-06-22T23:15:10.744Z", "champion": "CesarCardoso25", "score": 970, "gameType": "dartboard", "topPlayers": [
+          { "name": "CesarCardoso25", "score": 970, "lastActivity": "2026-06-22T22:49:06.780Z" },
+          { "name": "tatobarradas15", "score": 540, "lastActivity": "2026-06-22T22:21:38.790Z" },
+          { "name": "mashazinha_", "score": 200, "lastActivity": "2026-06-22T21:11:17.265Z" },
+          { "name": "tenminato", "score": 190, "lastActivity": "2026-06-22T22:19:32.722Z" },
+          { "name": "SlRF0X", "score": 180, "lastActivity": "2026-06-22T22:47:43.355Z" },
+          { "name": "dmzPT1982", "score": 60, "lastActivity": "2026-06-22T22:50:01.346Z" }
+        ]},
+        { "date": "2026-06-19T23:59:53.514Z", "startedAt": "2026-06-19T20:50:03.259Z", "endedAt": "2026-06-19T23:59:53.514Z", "champion": "kubatas88", "score": 370, "gameType": "dartboard", "topPlayers": [
+          { "name": "kubatas88", "score": 370, "lastActivity": "2026-06-19T21:05:32.411Z" },
+          { "name": "hugoi90", "score": 270, "lastActivity": "2026-06-19T21:28:43.660Z" }
+        ]},
+        { "date": "2026-06-15T23:05:59.435Z", "startedAt": "2026-06-15T21:28:01.679Z", "endedAt": "2026-06-15T23:05:59.435Z", "champion": "elchapopt", "score": 1240, "gameType": "dartboard", "topPlayers": [
+          { "name": "elchapopt", "score": 1240, "lastActivity": "2026-06-15T21:54:34.030Z" },
+          { "name": "CesarCardoso25", "score": 920, "lastActivity": "2026-06-15T21:48:44.284Z" },
+          { "name": "tenminato", "score": 660, "lastActivity": "2026-06-15T21:59:52.000Z" },
+          { "name": "mashazinha_", "score": 380, "lastActivity": "2026-06-15T21:30:46.125Z" },
+          { "name": "kenpa_games", "score": 310, "lastActivity": "2026-06-15T21:51:49.510Z" },
+          { "name": "MetalCookGaming", "score": 290, "lastActivity": "2026-06-15T21:55:43.569Z" }
+        ]},
+        { "date": "2026-06-08T23:08:43.536Z", "startedAt": "2026-06-08T21:01:39.479Z", "endedAt": "2026-06-08T23:08:43.536Z", "champion": "miisoon", "score": 800, "gameType": "dartboard", "topPlayers": [
+          { "name": "miisoon", "score": 800, "lastActivity": "2026-06-08T23:08:26.451Z" },
+          { "name": "RoadKillPT77", "score": 420, "lastActivity": "2026-06-08T21:58:31.840Z" },
+          { "name": "kenpa_games", "score": 370, "lastActivity": "2026-06-08T21:11:07.914Z" },
+          { "name": "kubatas88", "score": 290, "lastActivity": "2026-06-08T21:24:17.176Z" },
+          { "name": "putsomecherryontop", "score": 200, "lastActivity": "2026-06-08T21:02:27.552Z" },
+          { "name": "MetalCookGaming", "score": 170, "lastActivity": "2026-06-08T22:30:40.601Z" },
+          { "name": "xblackhulk07", "score": 170, "lastActivity": "2026-06-08T22:12:41.696Z" },
+          { "name": "GappaTTV", "score": 120, "lastActivity": "2026-06-08T22:31:13.618Z" }
+        ]},
+        { "date": "2026-06-05T23:15:06.806Z", "startedAt": "2026-06-04T17:51:26.338Z", "endedAt": "2026-06-05T23:15:06.806Z", "champion": "mashazinha_", "score": 310, "gameType": "dartboard", "topPlayers": [
+          { "name": "mashazinha_", "score": 310, "lastActivity": "2026-06-05T22:03:06.507Z" },
+          { "name": "kubatas88", "score": 150, "lastActivity": "2026-06-05T20:46:12.300Z" }
+        ]},
+        { "date": "2026-06-03T22:00:00.000Z", "startedAt": "2026-06-03T22:00:00.000Z", "endedAt": "2026-06-03T22:00:00.000Z", "champion": "mashazinha_", "score": 750, "gameType": "dartboard", "topPlayers": [
+          { "name": "mashazinha_", "score": 750, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "kenpa_games", "score": 650, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "putsomecherryontop", "score": 620, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "SlRF0X", "score": 510, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "GappaTTV", "score": 320, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "hugoi90", "score": 260, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "dmzPT1982", "score": 200, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "kubatas88", "score": 190, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "elchapopt", "score": 170, "lastActivity": "2026-06-03T22:00:00.000Z" },
+          { "name": "MetalCookGaming", "score": 150, "lastActivity": "2026-06-03T22:00:00.000Z" }
+        ]}
+      ]
+    };
+    let etag = '';
+
+    function fmtDate(iso){
+      if(!iso) return '—';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString('pt-PT', { day:'2-digit', month:'2-digit', year:'numeric' });
+      } catch { return iso; }
+    }
+
+    function escapeHtml(s){
+      return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // Era catalogue — must mirror backend ERAS
+    const ERA_INFO = {
+      dartboard: { label: 'Dart Board', badge: '🎯', short: 'DARTS' },
+      wheel:     { label: 'Roleta',     badge: '🎡', short: 'ROLETA' },
+      ball:      { label: 'Bolas',      badge: '🏀', short: 'BOLAS' }
+    };
+
+    // ===== Persistent open/close state for dropdowns =====
+    // The page polls every 5s and re-renders the HTML from scratch, so manual open/close
+    // of history + archive dropdowns needs to survive the re-render. We track keys in Sets.
+    const openHistorySessions = new Set();    // Histórico list (main section)
+    const openArchiveEras = new Set();        // Arquivo de Eras — outer <details> per era
+    const openArchiveSessions = new Set();    // Arquivo de Eras — inner session <details>
+    let historyInitialised = false;           // one-shot: default-open most recent on 1st render
+    let archiveInitialised = false;
+
+    // Wire <details> toggle → sync the corresponding Set. Called from ontoggle="".
+    window.rememberEraOpen = function(el){
+      const k = el.dataset.eraKey; if (!k) return;
+      if (el.open) openArchiveEras.add(k); else openArchiveEras.delete(k);
+    };
+    window.rememberArchSessionOpen = function(el){
+      const k = el.dataset.archKey; if (!k) return;
+      if (el.open) openArchiveSessions.add(k); else openArchiveSessions.delete(k);
+    };
+
+    function render(state){
+      const champion = state.current?.players?.[0] || null;
+      const champEl = document.getElementById('champion');
+      if (champion) {
+        champEl.innerHTML = `
+          <div class="champ-name">${escapeHtml(champion.name)}</div>
+          <div class="champ-score">${champion.score}<small>PONTOS</small></div>
+        `;
+      } else {
+        champEl.innerHTML = '<div class="champ-empty">Sem jogadores ainda. Vai uma bola?</div>';
+      }
+
+      const lb = document.getElementById('leaderboard');
+      const players = (state.current?.players || []).slice(0, 10);
+      if (players.length) {
+        lb.innerHTML = players.map((p, i) => {
+          const cls = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+          return `<li>
+            <span class="pos ${cls}">${i+1}</span>
+            <span class="name">${escapeHtml(p.name)}</span>
+            <span class="score">${p.score}</span>
+          </li>`;
+        }).join('');
+      } else {
+        lb.innerHTML = '<li class="lb-empty" style="border:none;display:block">Sem jogadores na barraca.</li>';
+      }
+
+      // ===== All-time Hall of Fame =====
+      // Sum each player's score across all archived sessions + the current stream.
+      // Ineligibility rule: Record holder already has the Record da Barraca prize,
+      // can't double-dip. Stays visible in the list with a 👑 RECORD tag but skipped
+      // for podium slots.
+      // Mods (mashazinha_, putsomecherryontop) compete normally — no exclusions.
+      const MODS_EXCLUDED = new Set([]);
+      const currentEra = state.currentEra || 'dartboard';
+
+      // ===== Monthly filter — Prémios do Mês actual =====
+      const now = new Date();
+      const currentMonthKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth()+1).padStart(2,'0')}`;
+      const MONTH_NAMES_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+      const currentMonthLabel = `${MONTH_NAMES_PT[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
+      const monthLabelEl = document.getElementById('hofMonthLabel');
+      if (monthLabelEl) monthLabelEl.textContent = currentMonthLabel;
+
+      function monthKeyOf(dateLike) {
+        const d = new Date(dateLike || 0);
+        if (isNaN(d.getTime())) return '0000-00';
+        // TEMPORARY: the stream meant for 31/07 was postponed and actually happened on
+        // 01/08/2026 — bucket that single calendar day as Julho so it counts toward July's
+        // prizes (already closed/archived) instead of starting Agosto's count with points
+        // that aren't really August's. Displayed date is untouched. Safe to delete once
+        // this session has scrolled out of relevance (it will never match again either way).
+        if (d.getUTCFullYear() === 2026 && d.getUTCMonth() === 7 && d.getUTCDate() === 1) {
+          return '2026-07';
+        }
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;
+      }
+      function monthLabelOf(key) {
+        const [y, m] = key.split('-');
+        return `${MONTH_NAMES_PT[parseInt(m,10)-1]} ${y}`;
+      }
+
+      // Filter history → only current month sessions
+      const currentMonthHistory = (state.history || []).filter(h => monthKeyOf(h.date) === currentMonthKey);
+
+      const totals = new Map();
+      currentMonthHistory.forEach(h => {
+        (h.topPlayers || []).forEach(p => {
+          const k = (p.name||'').toLowerCase();
+          if (!k) return;
+          const cur = totals.get(k) || { name: p.name, total: 0, sessions: 0 };
+          cur.total += (p.score || 0);
+          cur.sessions += 1;
+          totals.set(k, cur);
+        });
+      });
+      // Current live stream counts toward THIS month
+      (state.current?.players || []).forEach(p => {
+        const k = (p.name||'').toLowerCase();
+        if (!k) return;
+        const cur = totals.get(k) || { name: p.name, total: 0, sessions: 0 };
+        cur.total += (p.score || 0);
+        if (state.current.active) cur.sessions += 1;
+        totals.set(k, cur);
+      });
+
+      // Monthly RECORD = best single-stream champion score of the current month
+      let monthlyRecord = null;
+      for (const h of currentMonthHistory) {
+        if (!h || !h.champion) continue;
+        if (!monthlyRecord || (h.score || 0) > monthlyRecord.score) {
+          monthlyRecord = { name: h.champion, score: h.score || 0, date: h.date, gameType: h.gameType };
+        }
+      }
+      // Live leader (if beating archived monthly record)
+      if (state.current?.active && state.current.players?.[0]) {
+        const leader = state.current.players[0];
+        if (!monthlyRecord || (leader.score || 0) > monthlyRecord.score) {
+          monthlyRecord = { name: leader.name, score: leader.score || 0, date: state.current.startedAt || now.toISOString(), gameType: currentEra, live: true };
+        }
+      }
+
+      const recordHolderKey = (monthlyRecord?.name || '').toLowerCase();
+      const eligibleRanked = [...totals.values()]
+        .filter(p => !MODS_EXCLUDED.has(p.name.toLowerCase()))
+        .sort((a,b) => b.total - a.total);
+      const prizeWinners = eligibleRanked
+        .filter(p => p.name.toLowerCase() !== recordHolderKey)
+        .slice(0, 2);
+      const grandTotal = [...totals.values()].reduce((s,p) => s + p.total, 0);
+      document.getElementById('alltimeTotalValue').textContent = grandTotal.toLocaleString('pt-PT');
+
+      // Render the HERO card (1st prize of the month).
+      const heroEl = document.getElementById('recordHero');
+      const recordIsMod = recordHolderKey && MODS_EXCLUDED.has(recordHolderKey);
+      if (monthlyRecord && monthlyRecord.name && !recordIsMod) {
+        const recEra = monthlyRecord.gameType || currentEra;
+        const recEraInfo = ERA_INFO[recEra] || { badge: '', short: '' };
+        heroEl.innerHTML = `
+          <div class="hero-crown">👑</div>
+          <div class="hero-title">Recordista do M&ecirc;s · 1º Prémio</div>
+          <div class="hero-name">${escapeHtml(monthlyRecord.name)}</div>
+          <div class="hero-score">${(monthlyRecord.score||0).toLocaleString('pt-PT')}</div>
+          <div class="hero-meta">pontos numa stream · ${fmtDate(monthlyRecord.date)} ${recEraInfo.badge}</div>
+        `;
+      } else if (recordIsMod) {
+        // Mod holds the monthly record — slot in waiting.
+        heroEl.innerHTML = `
+          <div class="hero-crown" style="opacity:.45">👑</div>
+          <div class="hero-title">1º Prémio · à espera de recordista elegível</div>
+          <div class="hero-name" style="font-size:22px;opacity:.7">Vaga em aberto</div>
+          <div class="hero-score" style="opacity:.55">—</div>
+          <div class="hero-meta" style="opacity:.85;margin-top:10px">
+            Melhor score do mês: <strong>${escapeHtml(monthlyRecord.name)}</strong>
+            — ${(monthlyRecord.score||0).toLocaleString('pt-PT')} pts · ${fmtDate(monthlyRecord.date)}
+          </div>
+        `;
+      } else {
+        heroEl.innerHTML = '<div class="hero-empty">À espera do primeiro recordista…</div>';
+      }
+
+      // Render podium (2º + 3º prizes = top 2 all-time eligible, not record holder, not mod)
+      const podiumEl = document.getElementById('alltimePodium');
+      if (prizeWinners.length >= 1) {
+        const second = prizeWinners[0];
+        const third = prizeWinners[1];
+        podiumEl.innerHTML = `
+          <div class="podium-card silver">
+            <div class="medal">🥈</div>
+            <div class="place">2º Prémio</div>
+            <div class="name">${escapeHtml(second.name)}</div>
+            <div class="score">${second.total.toLocaleString('pt-PT')}</div>
+            <div class="meta">${second.sessions} ${second.sessions === 1 ? 'stream' : 'streams'} · no mês</div>
+          </div>
+          ${third ? `
+          <div class="podium-card bronze">
+            <div class="medal">🥉</div>
+            <div class="place">3º Prémio</div>
+            <div class="name">${escapeHtml(third.name)}</div>
+            <div class="score">${third.total.toLocaleString('pt-PT')}</div>
+            <div class="meta">${third.sessions} ${third.sessions === 1 ? 'stream' : 'streams'} · no mês</div>
+          </div>` : `
+          <div class="podium-card bronze" style="opacity:.45">
+            <div class="medal">🥉</div>
+            <div class="place">3º Prémio</div>
+            <div class="name" style="font-size:16px">À espera</div>
+            <div class="score">—</div>
+            <div class="meta">vaga em aberto</div>
+          </div>`}
+        `;
+      } else {
+        podiumEl.innerHTML = '<div class="podium-empty">Sem dados all-time ainda.</div>';
+      }
+
+      // Rest of list: positions 3+, skipping the 2 all-time winners AND the record holder
+      // (recordista já ocupa a slot 1 do podium com o score da sua stream-record; mostrar
+      // o mesmo nome de novo com o total all-time criava confusão visual).
+      const winnerKeys = new Set(prizeWinners.map(w => w.name.toLowerCase()));
+      const restList = eligibleRanked
+        .filter(p => !winnerKeys.has(p.name.toLowerCase()))
+        .filter(p => p.name.toLowerCase() !== recordHolderKey)
+        .slice(0, 10);
+      const atEl = document.getElementById('alltimeList');
+      if (restList.length) {
+        atEl.innerHTML = restList.map((p, i) => {
+          const pos = i + 4;  // starts at 4 (podium takes 1º/2º/3º = record holder + top-2 all-time)
+          return `<li>
+            <span class="at-pos">${pos}</span>
+            <div>
+              <span class="at-name">${escapeHtml(p.name)}</span>
+              <span class="at-sessions">${p.sessions} ${p.sessions === 1 ? 'stream' : 'streams'}</span>
+            </div>
+            <span class="at-score">${p.total.toLocaleString('pt-PT')}</span>
+          </li>`;
+        }).join('');
+      } else {
+        atEl.innerHTML = '<li class="lb-empty" style="border:none;display:block;color:rgba(245,233,200,.5)">—</li>';
+      }
+
+      // Transparency note about exclusions
+      const noteParts = [];
+      if (MODS_EXCLUDED.size > 0) noteParts.push(`Mods fora da competição: ${[...MODS_EXCLUDED].join(', ')}`);
+      if (recordHolderKey) noteParts.push('Recordista não acumula prémios');
+      document.getElementById('alltimeNote').textContent = noteParts.join(' · ');
+
+      // ===== All-time ranking (across ALL eras — reference, no prizes) =====
+      renderLifetimeRanking(state);
+
+      // ===== Past months archive — one collapsible block per month =====
+      renderPastMonths(state, currentMonthKey, monthKeyOf, monthLabelOf);
+
+      const histEl = document.getElementById('history');
+      const history = (state.history || []).slice(0, 50);  // show full history, not just last 8
+      // One-time: default-open the most recent session on the very first render.
+      if (!historyInitialised && history.length > 0) {
+        const firstKey = history[0].date || history[0].startedAt || '0';
+        openHistorySessions.add(firstKey);
+        historyInitialised = true;
+      }
+      if (history.length) {
+        histEl.innerHTML = history.map((h, idx) => {
+          const top = Array.isArray(h.topPlayers) ? h.topPlayers : [];
+          const sessionKey = h.date || h.startedAt || String(idx);
+          const isOpen = openHistorySessions.has(sessionKey);
+          const hEra = h.gameType || currentEra;  // fall back to current era for untagged entries
+          const hEraInfo = ERA_INFO[hEra] || { badge: '·', short: hEra.toUpperCase() };
+          const tableHtml = top.length ? `
+            <div class="hist-body${isOpen ? ' open' : ''}">
+              <ol>
+                ${top.slice(0, 10).map((p, i) => {
+                  const cls = i === 0 ? 'p1' : i === 1 ? 'p2' : i === 2 ? 'p3' : '';
+                  return `<li>
+                    <span class="pos ${cls}">${i+1}</span>
+                    <span class="h-name">${escapeHtml(p.name)}</span>
+                    <span class="h-score">${p.score}</span>
+                  </li>`;
+                }).join('')}
+              </ol>
+            </div>
+          ` : '';
+          return `<li>
+            <div class="hist-head" onclick="toggleHistory(this)" data-session-key="${escapeHtml(sessionKey)}">
+              <span class="hist-toggle${isOpen ? ' open' : ''}">▶</span>
+              <div>
+                <span class="winner">${escapeHtml(h.champion)}<span class="hist-game-badge">${hEraInfo.badge} ${hEraInfo.short}</span></span>
+                <div class="date">${fmtDate(h.date)}</div>
+              </div>
+              <span class="pts">${h.score} pts</span>
+            </div>
+            ${tableHtml}
+          </li>`;
+        }).join('');
+      } else {
+        histEl.innerHTML = '<li class="lb-empty" style="border:none;display:block">Nenhuma stream arquivada.</li>';
+      }
+
+    }
+
+    // Compute frozen Hall of Fame for a given era from a snapshot's history list.
+    // Returns { recordHolder, podium: [2nd, 3rd], allTimeRest, total, sessionCount, sessions }
+    function computeFrozenHoF(historyArr, frozenRecord) {
+      const MODS = new Set([]);  // mods reinstated — no exclusions
+      const totals = new Map();
+      (historyArr || []).forEach(h => {
+        (h.topPlayers || []).forEach(p => {
+          const k = (p.name||'').toLowerCase();
+          if (!k) return;
+          const cur = totals.get(k) || { name: p.name, total: 0, sessions: 0 };
+          cur.total += (p.score || 0);
+          cur.sessions += 1;
+          totals.set(k, cur);
+        });
+      });
+      const recordKey = (frozenRecord?.name || '').toLowerCase();
+      const eligible = [...totals.values()]
+        .filter(p => !MODS.has(p.name.toLowerCase()))
+        .sort((a,b) => b.total - a.total);
+      const winners = eligible.filter(p => p.name.toLowerCase() !== recordKey).slice(0, 2);
+      const winnerKeys = new Set(winners.map(w => w.name.toLowerCase()));
+      // Positions 4+ — everyone NOT on the podium, EXCLUDING the record holder too
+      // (record holder already sits in slot 1 with their record score; showing them again
+      // with a different all-time number creates visual entropy).
+      const allTimeRest = eligible
+        .filter(p => !winnerKeys.has(p.name.toLowerCase()))
+        .filter(p => p.name.toLowerCase() !== recordKey)
+        .slice(0, 10);
+      const grand = [...totals.values()].reduce((s,p) => s + p.total, 0);
+      // Sessions sorted newest-first for the timeline view inside the era card.
+      const sessions = [...(historyArr || [])].sort((a,b) => {
+        const da = new Date(a.date || 0).getTime();
+        const db = new Date(b.date || 0).getTime();
+        return db - da;
+      });
+      return {
+        recordHolder: frozenRecord && !MODS.has(recordKey) ? frozenRecord : null,
+        recordHolderMod: frozenRecord && MODS.has(recordKey) ? frozenRecord : null,
+        podium: winners,
+        allTimeRest,
+        recordKey,
+        total: grand,
+        sessionCount: (historyArr || []).length,
+        sessions
+      };
+    }
+
+    // Compute lifetime ranking across ALL eras. Returns { rows, totalPoints, totalSessions, eraCount }
+    function computeLifetimeRanking(state) {
+      const MODS = new Set([]);  // mods reinstated — no exclusions
+      const totals = new Map();
+      const erasSeen = new Set();
+
+      const fallbackEra = state.currentEra || 'dartboard';
+      (state.history || []).forEach(h => {
+        const era = h.gameType || fallbackEra;
+        erasSeen.add(era);
+        (h.topPlayers || []).forEach(p => {
+          const k = (p.name||'').toLowerCase();
+          if (!k) return;
+          const cur = totals.get(k) || { name: p.name, total: 0, sessions: 0, eras: new Set() };
+          cur.total += (p.score || 0);
+          cur.sessions += 1;
+          cur.eras.add(era);
+          totals.set(k, cur);
+        });
+      });
+
+      // Current live stream → attributed to current era
+      if (state.current?.active && Array.isArray(state.current.players)) {
+        const era = state.currentEra || 'dartboard';
+        erasSeen.add(era);
+        state.current.players.forEach(p => {
+          const k = (p.name||'').toLowerCase();
+          if (!k) return;
+          const cur = totals.get(k) || { name: p.name, total: 0, sessions: 0, eras: new Set() };
+          cur.total += (p.score || 0);
+          // Only count as +1 session if not already counted in this live stream
+          // (this is a snapshot render, so treat live stream as +1 session)
+          if (!cur._liveCounted) {
+            cur.sessions += 1;
+            cur._liveCounted = true;
+          }
+          cur.eras.add(era);
+          totals.set(k, cur);
+        });
+      }
+
+      const rows = [...totals.values()]
+        .filter(p => !MODS.has(p.name.toLowerCase()))
+        .sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total;
+          return a.name.localeCompare(b.name);
+        });
+
+      const totalPoints = [...totals.values()].reduce((s, p) => s + p.total, 0);
+      const totalSessions = (state.history || []).length + (state.current?.active ? 1 : 0);
+
+      return { rows, totalPoints, totalSessions, eraCount: erasSeen.size };
+    }
+
+    function renderLifetimeRanking(state){
+      const lt = computeLifetimeRanking(state);
+      // Stats banner
+      const statsEl = document.getElementById('lifetimeStats');
+      statsEl.innerHTML = `
+        <div class="lt-stat">
+          <span class="lt-stat-label">Jogadores &uacute;nicos</span>
+          <span class="lt-stat-value">${lt.rows.length}</span>
+        </div>
+        <div class="lt-stat">
+          <span class="lt-stat-label">Sess&otilde;es totais</span>
+          <span class="lt-stat-value">${lt.totalSessions}</span>
+        </div>
+        <div class="lt-stat">
+          <span class="lt-stat-label">Eras jogadas</span>
+          <span class="lt-stat-value">${lt.eraCount}</span>
+        </div>
+        <div class="lt-stat">
+          <span class="lt-stat-label">Pontos totais</span>
+          <span class="lt-stat-value">${lt.totalPoints.toLocaleString('pt-PT')}</span>
+        </div>
+      `;
+
+      // Ranking list (top 15)
+      const listEl = document.getElementById('lifetimeList');
+      if (!lt.rows.length) {
+        listEl.innerHTML = '<li class="lb-empty" style="border:none;display:block;color:rgba(245,233,200,.5)">Sem dados all-time ainda.</li>';
+      } else {
+        listEl.innerHTML = lt.rows.slice(0, 15).map((p, i) => {
+          const posClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+          const erasBadges = [...p.eras].map(e => (ERA_INFO[e] || { badge: '·' }).badge).join(' ');
+          return `<li class="${posClass}">
+            <span class="lt-pos">${i+1}</span>
+            <div>
+              <span class="lt-name">${escapeHtml(p.name)}<span class="lt-eras" title="Eras: ${[...p.eras].join(', ')}">${erasBadges}</span></span>
+              <span class="lt-meta">${p.sessions} ${p.sessions === 1 ? 'sess&atilde;o' : 'sess&otilde;es'} &middot; ${p.eras.size} ${p.eras.size === 1 ? 'era' : 'eras'}</span>
+            </div>
+            <span class="lt-score">${p.total.toLocaleString('pt-PT')}</span>
+          </li>`;
+        }).join('');
+      }
+
+      // Footer note — soft hint when only 1 era exists
+      const noteEl = document.getElementById('lifetimeNote');
+      if (lt.eraCount <= 1) {
+        noteEl.textContent = 'S&oacute; uma era jogada at&eacute; agora — este ranking vai ficar interessante quando comparares acumulados de v&aacute;rias eras.';
+      } else {
+        noteEl.textContent = `Ranking somando ${lt.eraCount} eras. Sem pr&eacute;mios associados — s&oacute; refer&ecirc;ncia de longevidade.`;
+      }
+    }
+
+    // Group history by month, render past-month prize blocks (excluding current month).
+    function renderPastMonths(state, currentMonthKey, monthKeyOf, monthLabelOf){
+      const wrap = document.getElementById('pastMonthsWrap');
+      const listEl = document.getElementById('pastMonthsList');
+      if (!wrap || !listEl) return;
+
+      const groups = new Map();  // monthKey → array of history entries
+      (state.history || []).forEach(h => {
+        const k = monthKeyOf(h.date);
+        if (k === currentMonthKey) return;
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(h);
+      });
+
+      const monthKeys = [...groups.keys()].sort().reverse();  // newest first
+      if (monthKeys.length === 0) {
+        wrap.style.display = 'none';
+        return;
+      }
+      wrap.style.display = '';
+
+      const blocks = monthKeys.map((mKey, idx) => {
+        const sessions = groups.get(mKey);
+        // Compute podium: record = best single-stream, top-2 accumulators (not record, not mods)
+        const monthTotals = new Map();
+        let record = null;
+        sessions.forEach(h => {
+          if (h.champion && (!record || (h.score||0) > record.score)) {
+            record = { name: h.champion, score: h.score||0, date: h.date, gameType: h.gameType };
+          }
+          (h.topPlayers || []).forEach(p => {
+            const k = (p.name||'').toLowerCase();
+            if (!k) return;
+            const cur = monthTotals.get(k) || { name: p.name, total: 0, sessions: 0 };
+            cur.total += (p.score || 0);
+            cur.sessions += 1;
+            monthTotals.set(k, cur);
+          });
+        });
+        // Mods were excluded from monthly prizes through Junho 2026; reinstated from Julho
+        // 2026 onward (Rick's decision). Past months keep the policy that was actually in
+        // effect at the time — reinstating mods today shouldn't rewrite already-closed history.
+        const MODS = mKey <= '2026-06' ? new Set(['mashazinha_']) : new Set([]);
+        const recordKey = (record?.name || '').toLowerCase();
+        const recordIsMod = recordKey && MODS.has(recordKey);
+        const eligible = [...monthTotals.values()]
+          .filter(p => !MODS.has(p.name.toLowerCase()))
+          .sort((a,b) => b.total - a.total);
+        const winners = eligible.filter(p => p.name.toLowerCase() !== recordKey).slice(0, 2);
+        const total = [...monthTotals.values()].reduce((s,p) => s+p.total, 0);
+
+        const recordSlot = record && !recordIsMod
+          ? `<div class="pm-medal">👑</div>
+             <div class="pm-name">${escapeHtml(record.name)}</div>
+             <div class="pm-score">${record.score.toLocaleString('pt-PT')}</div>
+             <div class="pm-label">1º · RECORDISTA</div>`
+          : recordIsMod
+            ? `<div class="pm-medal" style="opacity:.45">👑</div>
+               <div class="pm-name" style="font-size:12px;opacity:.7">Vaga (mod)</div>
+               <div class="pm-score" style="opacity:.55">—</div>
+               <div class="pm-label">1º · não elegível</div>`
+            : `<div class="pm-medal" style="opacity:.45">—</div>
+               <div class="pm-name" style="font-size:12px">Sem record</div>
+               <div class="pm-score">—</div>
+               <div class="pm-label">1º · não atribuído</div>`;
+        const secondSlot = winners[0]
+          ? `<div class="pm-medal">🥈</div>
+             <div class="pm-name">${escapeHtml(winners[0].name)}</div>
+             <div class="pm-score">${winners[0].total.toLocaleString('pt-PT')}</div>
+             <div class="pm-label">2º · ${winners[0].sessions} ${winners[0].sessions === 1 ? 'stream' : 'streams'}</div>`
+          : `<div class="pm-medal" style="opacity:.45">🥈</div>
+             <div class="pm-name" style="font-size:12px">—</div>
+             <div class="pm-score">—</div>
+             <div class="pm-label">2º · —</div>`;
+        const thirdSlot = winners[1]
+          ? `<div class="pm-medal">🥉</div>
+             <div class="pm-name">${escapeHtml(winners[1].name)}</div>
+             <div class="pm-score">${winners[1].total.toLocaleString('pt-PT')}</div>
+             <div class="pm-label">3º · ${winners[1].sessions} ${winners[1].sessions === 1 ? 'stream' : 'streams'}</div>`
+          : `<div class="pm-medal" style="opacity:.45">🥉</div>
+             <div class="pm-name" style="font-size:12px">—</div>
+             <div class="pm-score">—</div>
+             <div class="pm-label">3º · —</div>`;
+
+        const isLast = idx === 0;  // most recent past month opens by default first render
+        const openKey = 'pm|' + mKey;
+        if (!archiveInitialised && isLast) openArchiveEras.add(openKey);
+        const isOpen = openArchiveEras.has(openKey);
+
+        return `
+          <details class="past-month-block" data-era-key="${escapeHtml(openKey)}" ontoggle="rememberEraOpen(this)"${isOpen ? ' open' : ''}>
+            <summary>
+              <span class="pm-title">📆 ${monthLabelOf(mKey)}</span>
+              <span class="pm-meta">${sessions.length} ${sessions.length === 1 ? 'sessão' : 'sessões'} · ${total.toLocaleString('pt-PT')} pts</span>
+              <span class="pm-toggle">▶</span>
+            </summary>
+            <div class="pm-body">
+              <div class="pm-podium">
+                <div class="pm-place">${recordSlot}</div>
+                <div class="pm-place">${secondSlot}</div>
+                <div class="pm-place">${thirdSlot}</div>
+              </div>
+              <div class="pm-stats">Total: ${total.toLocaleString('pt-PT')} pontos · ${sessions.length} ${sessions.length === 1 ? 'sessão' : 'sessões'}</div>
+            </div>
+          </details>
+        `;
+      });
+
+      listEl.innerHTML = blocks.join('');
+      archiveInitialised = true;
+    }
+
+    function toggleHistory(headEl){
+      const toggle = headEl.querySelector('.hist-toggle');
+      const body = headEl.nextElementSibling;
+      if (!body || !body.classList.contains('hist-body')) return;
+      const willOpen = !body.classList.contains('open');
+      toggle.classList.toggle('open', willOpen);
+      body.classList.toggle('open', willOpen);
+      // Persist across polling re-renders
+      const key = headEl.dataset.sessionKey;
+      if (key) {
+        if (willOpen) openHistorySessions.add(key);
+        else openHistorySessions.delete(key);
+      }
+    }
+
+    // Sem polling nem fetch — página estática, renderizada uma única vez com o snapshot acima.
+    render(BARRACA_STATE);
+  </script>
+</body>
+</html>
