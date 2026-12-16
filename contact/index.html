@@ -860,7 +860,7 @@ const T = {
   en:{
     "brand.tag":"LIVE STREAM","live":"WATCH ON TWITCH","theme.dark":"DARK","theme.light":"LIGHT",
     "search.ph":"Search articles, guides, tier lists...",
-    "nav.section.main":"MAIN","nav.section.creator":"CREATOR","nav.section.events":"EVENTS","nav.section.partners":"PARTNERS","nav.section.giveaway":"GIVEAWAY","nav.section.archive":"ARCHIVE","nav.archive":"Archive",
+    "nav.section.main":"MAIN","nav.section.creator":"CREATOR","nav.section.events":"EVENTS","nav.section.partners":"PARTNERS","nav.section.giveaway":"GIVEAWAY","nav.section.archive":"NEWS","nav.archive":"News",
     "nav.home":"Home","nav.rick":"Rick Rattle","nav.news":"Gaming News","nav.tips":"Gaming Tips","nav.mobile":"Mobile","nav.barraca":"Barraca da Feira","nav.universidade":"University","nav.premiados":"Hall of Fame","nav.mediakit":"Media Kit","nav.partners":"Partners",
     "premiados.kicker":"// EVENTS","premiados.title":"Hall of Fame","premiados.sub":"Where the community that shows up — and wins — gets remembered.","premiados.intro":"We want to thank everyone who took part and won prizes in our competitions. Check out the prizes and their setups below.","premiados.empty":"No one in the Hall of Fame yet — the first prize is still up for grabs.",
     "partners.kicker":"// PARTNERS","partners.title":"Partners","partners.sub":"The brands backing the channel and the community.","partners.intro":"A quick look at who supports Rick Rattle — and why they're worth checking out yourself.","partners.cta":"Visit site",
@@ -879,7 +879,7 @@ const T = {
     "rick.socials.title":"FOLLOW THE BEARD","rick.socials.sub":"// Pick your platform of choice. The chaos goes everywhere.",
     "rick.merch.title":"MERCH","rick.merch.sub":"// Wear the chaos.","rick.merch.see":"Full shop →","rick.merch.soon":"COMING SOON",
     "visits":"VISITS",
-    "news.kicker":"// CONTENT","news.title":"Gaming News","news.sub":"Patches, drops, esports, updates. Auto-fed from Steam & Reddit, plus our editorial. Filter by game, tag or source.","news.search.empty":"No articles match your filters.","news.all":"All games","news.all.tags":"All tags",
+    "news.kicker":"// CONTENT","news.title":"Gaming News","news.sub":"Patches, drops, esports, updates. Our editorial articles, guides and updates. Filter by game or tag.","news.search.empty":"No articles match your filters.","news.all":"All games","news.all.tags":"All tags",
     "news.refresh":"REFRESH","news.loading":"// FETCHING LIVE NEWS FROM STEAM & REDDIT...","news.src.manual":"Editorial",
     "news.scope":"SCOPE","news.scope.all":"All","news.scope.stream":"★ Stream Games","news.scope.general":"General Gaming",
     "tips.kicker":"// CONTENT","tips.title":"Gaming Tips","tips.sub":"Guides, builds and tier lists. Pick a game to start.","tips.empty":"No content yet for this game.","tips.guides":"Guides","tips.tiers":"Tier Lists","tips.builds":"Builds",
@@ -892,7 +892,7 @@ const T = {
   pt:{
     "brand.tag":"LIVE STREAM","live":"VER NA TWITCH","theme.dark":"ESCURO","theme.light":"CLARO",
     "search.ph":"Procurar artigos, guias, tier lists...",
-    "nav.section.main":"PRINCIPAL","nav.section.creator":"CRIADOR","nav.section.events":"EVENTOS","nav.section.partners":"PARCEIROS","nav.section.giveaway":"GIVEAWAY","nav.section.archive":"ARQUIVO","nav.archive":"Arquivo",
+    "nav.section.main":"PRINCIPAL","nav.section.creator":"CRIADOR","nav.section.events":"EVENTOS","nav.section.partners":"PARCEIROS","nav.section.giveaway":"GIVEAWAY","nav.section.archive":"NOTÍCIAS","nav.archive":"News",
     "nav.home":"Início","nav.rick":"Rick Rattle","nav.news":"Notícias","nav.tips":"Dicas","nav.mobile":"Mobile","nav.barraca":"Barraca da Feira","nav.universidade":"Universidade","nav.premiados":"Hall of Fame","nav.mediakit":"Media Kit","nav.partners":"Parceiros",
     "premiados.kicker":"// EVENTOS","premiados.title":"Hall of Fame","premiados.sub":"Onde a comunidade que aparece — e ganha — fica para sempre.","premiados.intro":"Queremos agradecer a todos os que participaram e que ganharam prémios nas nossas competições. Confere abaixo os prémios e os seus setups.","premiados.empty":"Ainda ninguém no Hall of Fame — o primeiro prémio está por agarrar.",
     "partners.kicker":"// PARCEIROS","partners.title":"Parceiros","partners.sub":"As marcas que apoiam o canal e a comunidade.","partners.intro":"Um resumo de quem apoia o Rick Rattle — e porque vale a pena conhecê-los também.","partners.cta":"Visitar site",
@@ -911,7 +911,7 @@ const T = {
     "rick.socials.title":"SEGUE A BARBA","rick.socials.sub":"// Escolhe a tua plataforma. O caos está em todas.",
     "rick.merch.title":"MERCH","rick.merch.sub":"// Veste o caos.","rick.merch.see":"Loja completa →","rick.merch.soon":"EM BREVE",
     "visits":"VISITAS",
-    "news.kicker":"// CONTEÚDO","news.title":"Notícias de Gaming","news.sub":"Patches, lançamentos, esports, atualizações. Alimentado em direto do Steam & Reddit, com curadoria editorial. Filtra por jogo, tag ou fonte.","news.search.empty":"Nenhum artigo corresponde aos filtros.","news.all":"Todos os jogos","news.all.tags":"Todas as tags",
+    "news.kicker":"// CONTEÚDO","news.title":"Notícias de Gaming","news.sub":"Patches, lançamentos, esports, atualizações. Os nossos artigos, guias e atualizações. Filtra por jogo ou tag.","news.search.empty":"Nenhum artigo corresponde aos filtros.","news.all":"Todos os jogos","news.all.tags":"Todas as tags",
     "news.refresh":"ATUALIZAR","news.loading":"// A BUSCAR NOTÍCIAS EM DIRETO DO STEAM & REDDIT...","news.src.manual":"Editorial",
     "news.scope":"ÂMBITO","news.scope.all":"Tudo","news.scope.stream":"★ Jogos da Stream","news.scope.general":"Gaming Geral",
     "tips.kicker":"// CONTEÚDO","tips.title":"Dicas de Gaming","tips.sub":"Guias, builds e tier lists. Escolhe um jogo para começar.","tips.empty":"Sem conteúdo ainda para este jogo.","tips.guides":"Guias","tips.tiers":"Tier Lists","tips.builds":"Builds",
@@ -8262,8 +8262,8 @@ function NewsView(view,r){
         <p class="page-sub" data-i18n="news.sub">${t('news.sub')}</p>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <span class="filter-label" style="font-size:10px;color:var(--muted)">${counts.total} ${lang==='pt'?'artigos':'articles'} · ${counts.stream} stream · ${counts.general} ${lang==='pt'?'gerais':'general'} · ${counts.steam} Steam · ${counts.reddit} Reddit</span>
-        <button class="tool-btn" id="newsRefresh" title="Refresh from sources">↻ <span data-i18n="news.refresh">${t('news.refresh')}</span></button>
+        <span class="filter-label" style="font-size:10px;color:var(--muted)">${counts.total} ${lang==='pt'?'artigos':'articles'} · ${counts.stream} stream · ${counts.general} ${lang==='pt'?'gerais':'general'}</span>
+        ${EXTERNAL_NEWS_ENABLED?`<button class="tool-btn" id="newsRefresh" title="Refresh from sources">↻ <span data-i18n="news.refresh">${t('news.refresh')}</span></button>`:''}
       </div>
     </div>
     <div class="filters">
@@ -8282,8 +8282,6 @@ function NewsView(view,r){
         <span class="filter-label">SOURCE</span>
         <button class="chip${newsFilter.source==='all'?' active':''}" data-fs="all"><span data-i18n="news.all">${t('news.all')}</span></button>
         <button class="chip${newsFilter.source==='manual'?' active':''}" data-fs="manual"><span data-i18n="news.src.manual">${t('news.src.manual')}</span></button>
-        <button class="chip${newsFilter.source==='steam'?' active':''}" data-fs="steam">Steam</button>
-        <button class="chip${newsFilter.source==='reddit'?' active':''}" data-fs="reddit">Reddit</button>
       </div>
     </div>
     ${newsFilter.scope!=='general'?`<div class="filters">
@@ -8314,7 +8312,8 @@ function NewsView(view,r){
   view.querySelectorAll('[data-ft]').forEach(b=>b.addEventListener('click',()=>{newsFilter.tag=b.dataset.ft;NewsView(view,r);applyI18n()}));
   view.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{newsFilter.source=b.dataset.fs;NewsView(view,r);applyI18n()}));
   view.querySelectorAll('[data-fsc]').forEach(b=>b.addEventListener('click',()=>{newsFilter.scope=b.dataset.fsc;newsFilter.game='all';NewsView(view,r);applyI18n()}));
-  view.querySelector('#newsRefresh').addEventListener('click',async()=>{
+  const _nr=view.querySelector('#newsRefresh');
+  if(_nr)_nr.addEventListener('click',async()=>{
     newsCacheClear();
     document.getElementById('newsLoadingBar').innerHTML=`<div class="news-loading">${t('news.loading')}</div>`;
     await fetchAllNews({force:true});
@@ -8322,7 +8321,7 @@ function NewsView(view,r){
   });
 
   // background fetch on first visit (cache miss)
-  if(!externalArticles.length && !newsLoading){
+  if(EXTERNAL_NEWS_ENABLED && !externalArticles.length && !newsLoading){
     document.getElementById('newsLoadingBar').innerHTML=`<div class="news-loading">${t('news.loading')}</div>`;
     fetchAllNews().then(()=>{
       // only re-render if user is still on news view
@@ -8368,7 +8367,7 @@ function GameNewsPage(view,game){
       </div>
     </div>
   `;
-  if(!externalArticles.length){
+  if(EXTERNAL_NEWS_ENABLED && !externalArticles.length){
     fetchAllNews().then(()=>{if(getRoute().view==='news'&&getRoute().a===game.slug)GameNewsPage(view,game)});
   }
 }
