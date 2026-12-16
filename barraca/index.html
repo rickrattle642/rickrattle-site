@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Barraca da Feira — Edição de Natal — Rick Rattle</title>
-<meta name="description" content="Leaderboard ao vivo da Barraca da Feira, edição de Natal, na stream do Rick Rattle. Acerta nas bolas, soma pontos, ganha o título.">
+<title>Barraca da Feira — Especial de Natal — Rick Rattle</title>
+<meta name="description" content="Leaderboard ao vivo, datas, campeões e recorde da Barraca da Feira na stream do Rick Rattle. Especial de Natal.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://rickrattle.com/barraca">
 <link rel="icon" type="image/png" href="/logo.png">
@@ -54,14 +54,26 @@
   .foot{position:relative;z-index:1;text-align:center;padding:10px 16px 40px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:rgba(245,233,200,.55)}
   .foot a{color:var(--gold-bright);text-decoration:none}
   .err{color:#ffb4a8;text-align:center;font-size:12px;font-family:'JetBrains Mono',monospace;min-height:16px}
+  .rec-big{text-align:center;padding:4px 0}.rec-big .nm{font-family:'Rye',serif;font-size:clamp(28px,6vw,44px);color:var(--green-dark);word-break:break-word}.rec-big .sc{font-family:'Anton',sans-serif;font-size:clamp(32px,6vw,50px);color:var(--red);line-height:1}
+  details.ed{border-bottom:1px dashed rgba(58,38,22,.3);padding:8px 2px}details.ed summary{cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:14px;list-style:none}
+  details.ed summary::-webkit-details-marker{display:none}.ed .dt{color:var(--red-dark);font-weight:700}.ed .ch{flex:1;font-weight:700}.ed .pt{font-family:'Anton',sans-serif;font-size:18px;color:var(--red)}
+  .ed ol{margin:8px 0 4px 22px;padding:0;font-family:'JetBrains Mono',monospace;font-size:13px}.ed ol li{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+  .status{display:flex;align-items:center;justify-content:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#777}.live .dot{background:#d23;box-shadow:0 0 10px #f44;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.35}}
+  .champ{text-align:center;padding:6px 0 4px}.champ .lbl{font-family:'Bebas Neue',sans-serif;letter-spacing:4px;color:var(--red-dark);font-size:16px}
+  .champ .nm{font-family:'Rye',serif;font-size:clamp(30px,6vw,48px);color:var(--green-dark);margin:6px 0 2px;word-break:break-word}.champ .sc{font-family:'Anton',sans-serif;font-size:clamp(34px,6vw,54px);color:var(--red);line-height:1}
+  .empty{font-style:italic;color:rgba(42,28,16,.6);text-align:center;padding:18px 0}
+  ul.lb{list-style:none;margin:0;padding:0;font-family:'JetBrains Mono',monospace}ul.lb li{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px dashed rgba(58,38,22,.3);font-size:15px}
+  ul.lb li:last-child{border-bottom:none}ul.lb .pos{font-family:'Anton',sans-serif;font-size:20px;color:var(--gold);text-align:center}ul.lb .name{font-weight:700;word-break:break-word}ul.lb .score{font-family:'Anton',sans-serif;font-size:20px;color:var(--red)}
+  ul.lb li.bump{animation:bump .8s}@keyframes bump{0%{background:rgba(233,198,110,.7)}100%{background:transparent}}
 </style>
 </head>
 <body>
 <div id="snow" aria-hidden="true"></div>
 <div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <header>
-  <h1>Barraca da Feira<span class="sub">Edição de Natal</span></h1>
-  <div class="tag">AS BOLAS DO RICK · ESPECIAL NATAL</div>
+  <h1>Barraca da Feira<span class="sub">Especial de Natal</span></h1>
+  <div class="tag">ESPECIAL DE NATAL</div>
 </header>
 <main>
   <section class="poster">
@@ -72,36 +84,56 @@
   <section class="poster">
     <h2>Classificação</h2>
     <ul class="lb" id="lb"></ul>
-    <div class="empty" id="lbEmpty" hidden>Ainda ninguém pontuou. Vem à stream e acerta nas bolas!</div>
+    <div class="empty" id="lbEmpty" hidden>Ainda ninguém pontuou. Vem à stream e entra no jogo!</div>
   </section>
-  <div class="err" id="err"></div>
+  <section class="poster">
+    <h2>Recorde</h2>
+    <div id="rec"><div class="empty">A carregar…</div></div>
+  </section>
+  <section class="poster">
+    <h2>Datas e campeões</h2>
+    <div id="eds"></div>
+    <div class="empty" id="edsEmpty" hidden>Ainda não houve nenhuma data. Aparece na próxima stream!</div>
+  </section>
 </main>
-<div class="foot">BARRACA DA FEIRA · <a href="https://rickrattle.com">RICKRATTLE.COM</a> · <a href="/barraca/arquivo">ARQUIVO DAS EDIÇÕES ANTERIORES</a></div>
+<div class="foot"><a href="https://rickrattle.com">RICKRATTLE.COM</a> · <a href="/barraca/arquivo">ARQUIVO DAS EDIÇÕES ANTERIORES</a> · <a href="https://www.twitch.tv/rick__rattle" target="_blank" rel="noopener">VER NA TWITCH</a></div>
 <script>
 (function(){
-  // Neve (decorativa)
   var snow=document.getElementById('snow');
   for(var i=0;i<36;i++){var f=document.createElement('i');f.textContent=Math.random()<.5?'❄':'•';f.style.left=Math.random()*100+'%';f.style.fontSize=(8+Math.random()*14)+'px';f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';snow.appendChild(f);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  var $=function(id){return document.getElementById(id)};
-  var last={};
-  function render(st){
-    var cur=(st&&st.current)||{};var players=(cur.players||[]).slice().sort(function(a,b){return b.score-a.score||String(a.name).localeCompare(b.name)});
-    var box=$('status');box.className='status'+(cur.active?' live':'');
+  function fmt(d){try{return new Date(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'numeric'})}catch(e){return ''}}
+  var $=function(id){return document.getElementById(id)};var last={},timer=null,active=false;
+  function renderHistory(d){
+    var rec=d.record;
+    $('rec').innerHTML=rec?'<div class="rec-big"><div class="nm">'+esc(rec.name)+'</div><div class="sc">'+esc(rec.score)+'</div></div>':'<div class="empty">Ainda sem recorde.</div>';
+    var hist=Array.isArray(d.history)?d.history:[];
+    $('edsEmpty').hidden=hist.length>0;
+    $('eds').innerHTML=hist.slice(0,30).map(function(h){
+      var top=(h.top||h.topPlayers||[]).slice(0,10).map(function(p){return '<li><span>'+esc(p.name)+'</span><b>'+esc(p.score)+'</b></li>'}).join('');
+      return '<details class="ed"><summary><span class="dt">'+fmt(h.date)+'</span><span class="ch">'+esc(h.champion)+'</span><span class="pt">'+esc(h.score)+'</span></summary>'+(top?'<ol>'+top+'</ol>':'')+'</details>';
+    }).join('');
+  }
+  function renderLive(s){
+    var cur=(s&&s.current)||{};var pl=(cur.players||[]).slice().sort(function(a,b){return b.score-a.score||String(a.name).localeCompare(String(b.name))});
+    $('status').className='status'+(cur.active?' live':'');
     $('statusTxt').textContent=cur.active?'Em direto — a barraca está aberta':'Barraca fechada — volta na próxima stream';
-    var champ=$('champ');
-    if(players.length){champ.innerHTML='<div class="champ"><div class="lbl">'+(cur.active?'A LIDERAR':'ÚLTIMO LÍDER')+'</div><div class="nm">'+esc(players[0].name)+'</div><div class="sc">'+esc(players[0].score)+'</div></div>'}
-    else champ.innerHTML='<div class="empty">Sem pontuações por agora.</div>';
-    var ul=$('lb');var rows='';
-    players.slice(0,15).forEach(function(p,i){rows+='<li data-k="'+esc(String(p.name).toLowerCase())+'" data-s="'+esc(p.score)+'"><span class="pos">'+(i+1)+'</span><span class="name">'+esc(p.name)+'</span><span class="score">'+esc(p.score)+'</span></li>'});
-    ul.innerHTML=rows;$('lbEmpty').hidden=players.length>0;
-    Array.prototype.forEach.call(ul.children,function(li){var k=li.getAttribute('data-k'),s=li.getAttribute('data-s');if(last[k]!==undefined&&last[k]!==s)li.className='bump';});
-    last={};players.forEach(function(p){last[String(p.name).toLowerCase()]=String(p.score)});
+    $('champ').innerHTML=pl.length?'<div class="champ"><div class="lbl">'+(cur.active?'A LIDERAR':'ÚLTIMO LÍDER')+'</div><div class="nm">'+esc(pl[0].name)+'</div><div class="sc">'+esc(pl[0].score)+'</div></div>':'<div class="empty">Sem pontuações por agora.</div>';
+    var rows='';pl.slice(0,15).forEach(function(p,i){rows+='<li data-k="'+esc(String(p.name).toLowerCase())+'" data-s="'+esc(p.score)+'"><span class="pos">'+(i+1)+'</span><span class="name">'+esc(p.name)+'</span><span class="score">'+esc(p.score)+'</span></li>'});
+    $('lb').innerHTML=rows;$('lbEmpty').hidden=pl.length>0;
+    Array.prototype.forEach.call($('lb').children,function(li){var k=li.getAttribute('data-k'),s=li.getAttribute('data-s');if(last[k]!==undefined&&last[k]!==s)li.className='bump'});
+    last={};pl.forEach(function(p){last[String(p.name).toLowerCase()]=String(p.score)});
   }
+  // Polling económico: 8 s com a barraca aberta, 45 s fechada, pausa com o separador escondido. Resposta em cache de 5 s no servidor.
+  function schedule(){clearTimeout(timer);if(document.hidden)return;timer=setTimeout(poll,active?8000:45000)}
   function poll(){
-    fetch('/api/barraca/state',{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(s){$('err').textContent='';render(s)}).catch(function(){$('err').textContent='Sem ligação ao servidor — a tentar de novo…'});
+    fetch('/api/barraca/state?lite=1').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(s){active=!!(s&&s.current&&s.current.active);renderLive(s);renderHistory(s)}).catch(function(){
+      // sem API: usa o ficheiro estático exportado do painel local
+      return fetch('/barraca/data.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){renderHistory(d);$('statusTxt').textContent='Barraca fechada — volta na próxima stream';$('champ').innerHTML='<div class="empty">Sem pontuações por agora.</div>';$('lbEmpty').hidden=false}).catch(function(){$('rec').innerHTML='<div class="empty">Sem dados por agora.</div>'})
+    }).then(schedule);
   }
-  poll();setInterval(poll,4000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){clearTimeout(timer);poll()}});
+  poll();
 })();
 </script>
 </body>

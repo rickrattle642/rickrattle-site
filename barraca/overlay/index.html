@@ -125,7 +125,9 @@
   </div>
 
   <script>
-    const POLL_MS = 3000;
+    // Polling económico: 6 s com a barraca aberta, 60 s fechada; pausa com o separador escondido.
+    let ACTIVE = false;
+    const POLL_ACTIVE = 6000, POLL_IDLE = 60000;
     let lastScores = new Map();  // for pulse animation
 
     function esc(s){return (s||'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -183,15 +185,16 @@
 
     async function poll(){
       try {
-        const r = await fetch('/api/barraca/state', { cache:'no-store' });
+        const r = await fetch('/api/barraca/state?lite=1');
         if (r.ok) {
           const state = await r.json();
+          ACTIVE = !!(state && state.current && state.current.active);
           render(state);
         }
       } catch (e) {
         // OBS overlay should never show errors — silent fail
       } finally {
-        setTimeout(poll, POLL_MS);
+        setTimeout(poll, ACTIVE ? POLL_ACTIVE : POLL_IDLE);
       }
     }
     poll();

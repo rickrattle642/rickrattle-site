@@ -189,7 +189,7 @@ const ORDINAIS = ['1º','2º','3º','4º','5º','6º','7º','8º','9º','10º'];
 
 async function carregarNotas() {
   try {
-    const resp = await fetch('/api/universidade/state', { cache: 'no-store' });
+    const resp = await fetch('/api/universidade/state');
     const data = await resp.json();
 
     const rowsEl = document.getElementById('rows');
@@ -243,7 +243,7 @@ function escapeHtml(s) {
 }
 
 carregarNotas();
-setInterval(carregarNotas, 20000); // atualiza sozinho a cada 20s
+setInterval(()=>{ if(!document.hidden) carregarNotas(); }, 30000); // atualiza sozinho a cada 30s (pausa com o separador escondido)
 </script>
 
 </body>

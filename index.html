@@ -17,8 +17,8 @@
 </script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Rick Rattle — Gaming Hub · News, Tips, Tier Lists</title>
-<meta name="description" content="Gaming news, guides and tier lists for KCD2, Rocket League, The Finals, GTA, Tekken 8, Diablo IV and more. Plus the chaos of the Rick Rattle Twitch channel.">
+<title>Rick Rattle — Live Gaming Stream on Twitch</title>
+<meta name="description" content="Rick Rattle is a live gaming streamer on Twitch. Community events, the Barraca da Feira leaderboard, giveaways and the Hall of Fame.">
 <meta name="theme-color" content="#B026FF">
 <meta name="robots" id="seoRobots" content="index, follow">
 <link rel="icon" type="image/png" href="/logo.png">
@@ -27,17 +27,17 @@
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rick Rattle">
-<meta property="og:title" id="seoOgTitle" content="Rick Rattle — Gaming Hub">
+<meta property="og:title" id="seoOgTitle" content="Rick Rattle — Live Gaming Stream">
 <meta property="og:description" id="seoOgDesc" content="Gaming news, tips and tier lists for the games that matter — plus the chaos of the Rick Rattle Twitch channel.">
 <meta property="og:image" id="seoOgImage" content="/logo.png">
 <meta property="og:url" id="seoOgUrl" content="https://rickrattle.com/">
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" id="seoTwitterTitle" content="Rick Rattle — Gaming Hub">
+<meta name="twitter:title" id="seoTwitterTitle" content="Rick Rattle — Live Gaming Stream">
 <meta name="twitter:description" id="seoTwitterDesc" content="Gaming news, tips and tier lists.">
 <meta name="twitter:image" id="seoTwitterImage" content="/logo.png">
 <script type="application/ld+json" id="seoJsonLd">
-{"@context":"https://schema.org","@type":"WebSite","name":"Rick Rattle Gaming Hub","url":"https://rickrattle.com/"}
+{"@context":"https://schema.org","@type":"WebSite","name":"Rick Rattle","url":"https://rickrattle.com/"}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -142,6 +142,11 @@ button{font-family:inherit}
 /* ==================== CONTENT ==================== */
 .content{padding:32px 40px 60px;max-width:1280px;margin:0 auto;width:100%;flex:1}
 .page-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.stream-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stream-card{display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;transition:.25s}
+.stream-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 28px rgba(176,38,255,.25)}
+.stream-card .sc-ico{font-size:26px}.stream-card strong{font-family:'Anton',sans-serif;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);font-size:18px}
+.stream-card .sc-desc{color:var(--muted,#9aa);font-size:14px;line-height:1.5}
 .page-kicker{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
 .page-title{font-family:'Anton',sans-serif;font-size:46px;letter-spacing:-1px;margin:0;line-height:1;text-transform:uppercase}
 .page-sub{color:var(--muted);font-size:14px;margin-top:8px;max-width:680px;line-height:1.5}
@@ -796,7 +801,7 @@ a.mk-mo-row:hover{background:var(--panel2)}
       <img src="logo.png" alt="Rick Rattle">
       <div class="brand-name">
         <strong>RICK RATTLE</strong>
-        <span data-i18n="brand.tag">GAMING HUB</span>
+        <span data-i18n="brand.tag">LIVE STREAM</span>
       </div>
     </a>
     <nav class="nav" id="navMain"></nav>
@@ -813,6 +818,7 @@ a.mk-mo-row:hover{background:var(--panel2)}
         <span data-visit-count>—</span>
         <span class="visit-label" data-i18n="visits">VISITS</span>
       </div>
+
     </div>
   </aside>
 
@@ -852,16 +858,16 @@ a.mk-mo-row:hover{background:var(--panel2)}
    ================================================================ */
 const T = {
   en:{
-    "brand.tag":"GAMING HUB","live":"WATCH ON TWITCH","theme.dark":"DARK","theme.light":"LIGHT",
+    "brand.tag":"LIVE STREAM","live":"WATCH ON TWITCH","theme.dark":"DARK","theme.light":"LIGHT",
     "search.ph":"Search articles, guides, tier lists...",
-    "nav.section.main":"MAIN","nav.section.creator":"CREATOR","nav.section.events":"EVENTS","nav.section.partners":"PARTNERS","nav.section.giveaway":"GIVEAWAY",
+    "nav.section.main":"MAIN","nav.section.creator":"CREATOR","nav.section.events":"EVENTS","nav.section.partners":"PARTNERS","nav.section.giveaway":"GIVEAWAY","nav.section.archive":"ARCHIVE","nav.archive":"Archive",
     "nav.home":"Home","nav.rick":"Rick Rattle","nav.news":"Gaming News","nav.tips":"Gaming Tips","nav.mobile":"Mobile","nav.barraca":"Barraca da Feira","nav.universidade":"University","nav.premiados":"Hall of Fame","nav.mediakit":"Media Kit","nav.partners":"Partners",
     "premiados.kicker":"// EVENTS","premiados.title":"Hall of Fame","premiados.sub":"Where the community that shows up — and wins — gets remembered.","premiados.intro":"We want to thank everyone who took part and won prizes in our competitions. Check out the prizes and their setups below.","premiados.empty":"No one in the Hall of Fame yet — the first prize is still up for grabs.",
     "partners.kicker":"// PARTNERS","partners.title":"Partners","partners.sub":"The brands backing the channel and the community.","partners.intro":"A quick look at who supports Rick Rattle — and why they're worth checking out yourself.","partners.cta":"Visit site",
     "nav.giveaway":"NP4Game × Rick_Rattle","giveaway.kicker":"// GIVEAWAY","giveaway.title":"Giveaway NP4Game × Rick_Rattle","consent.text":"We use Google Analytics to count visits and see which pages people read. It only runs if you accept.","consent.link":"Cookie Policy","consent.accept":"Accept","consent.reject":"Reject","giveaway.sub":"Official rules to enter and win.","giveaway.prize":"Prize","giveaway.prizeVal":"4 NP4 tech products","giveaway.ends":"Entries close","giveaway.endsVal":"31 Oct 2026, 23:59 (mainland Portugal)","giveaway.cta":"Enter on Instagram","giveaway.draw":"Live draw","giveaway.drawVal":"1 Nov 2026, 21:00 (mainland Portugal), on Twitch",
     "mobile.kicker":"// MOBILE","mobile.title":"Mobile Gaming","mobile.sub":"The mobile games we're tracking — guides and news on the way.","mobile.intro":"A new section for the mobile games worth covering right now. Guides and news are being added game by game.",
-    "home.kicker":"// HUB","home.title":"Welcome to the gaming hub","home.sub":"News, tips, tier lists and guides for the games we play. Updated regularly. Built for players, by players.",
-    "home.cta1":"▶ Watch Live","home.cta2":"Explore News","home.feat.news":"FEATURED NEWS","home.feat.guides":"POPULAR GUIDES","home.feat.tiers":"RECENT TIER LISTS","home.see.all":"See all →",
+    "home.kicker":"// STREAM","home.title":"Welcome to Rick Rattle's stream","home.sub":"Live gaming on Twitch, community events and giveaways. Join the stream, play the Barraca and win.",
+    "home.cta1":"▶ Watch Live","home.cta2":"Barraca da Feira","home.feat.news":"FEATURED NEWS","home.feat.guides":"POPULAR GUIDES","home.feat.tiers":"RECENT TIER LISTS","home.see.all":"See all →",
     "home.aside.popular":"POPULAR NOW","home.aside.latest":"LATEST ARTICLES",
     "home.live.title":"LIVE NOW","home.live.tag":"On Twitch",
     "rick.kicker":"// CREATOR","rick.title":"The Channel","rick.sub":"A 30-second look at what happens when chat takes the wheel.",
@@ -884,16 +890,16 @@ const T = {
     "type.article":"ARTICLE","type.guide":"GUIDE","type.tierlist":"TIER LIST","type.build":"BUILD"
   },
   pt:{
-    "brand.tag":"GAMING HUB","live":"VER NA TWITCH","theme.dark":"ESCURO","theme.light":"CLARO",
+    "brand.tag":"LIVE STREAM","live":"VER NA TWITCH","theme.dark":"ESCURO","theme.light":"CLARO",
     "search.ph":"Procurar artigos, guias, tier lists...",
-    "nav.section.main":"PRINCIPAL","nav.section.creator":"CRIADOR","nav.section.events":"EVENTOS","nav.section.partners":"PARCEIROS","nav.section.giveaway":"GIVEAWAY",
+    "nav.section.main":"PRINCIPAL","nav.section.creator":"CRIADOR","nav.section.events":"EVENTOS","nav.section.partners":"PARCEIROS","nav.section.giveaway":"GIVEAWAY","nav.section.archive":"ARQUIVO","nav.archive":"Arquivo",
     "nav.home":"Início","nav.rick":"Rick Rattle","nav.news":"Notícias","nav.tips":"Dicas","nav.mobile":"Mobile","nav.barraca":"Barraca da Feira","nav.universidade":"Universidade","nav.premiados":"Hall of Fame","nav.mediakit":"Media Kit","nav.partners":"Parceiros",
     "premiados.kicker":"// EVENTOS","premiados.title":"Hall of Fame","premiados.sub":"Onde a comunidade que aparece — e ganha — fica para sempre.","premiados.intro":"Queremos agradecer a todos os que participaram e que ganharam prémios nas nossas competições. Confere abaixo os prémios e os seus setups.","premiados.empty":"Ainda ninguém no Hall of Fame — o primeiro prémio está por agarrar.",
     "partners.kicker":"// PARCEIROS","partners.title":"Parceiros","partners.sub":"As marcas que apoiam o canal e a comunidade.","partners.intro":"Um resumo de quem apoia o Rick Rattle — e porque vale a pena conhecê-los também.","partners.cta":"Visitar site",
     "nav.giveaway":"NP4Game × Rick_Rattle","giveaway.kicker":"// GIVEAWAY","giveaway.title":"Giveaway NP4Game × Rick_Rattle","consent.text":"Usamos o Google Analytics para contar visitas e perceber que páginas são lidas. Só funciona se aceitares.","consent.link":"Política de Cookies","consent.accept":"Aceitar","consent.reject":"Recusar","giveaway.sub":"Regras oficiais para participar e ganhar.","giveaway.prize":"Prémio","giveaway.prizeVal":"4 produtos tecnológicos NP4","giveaway.ends":"Participações até","giveaway.endsVal":"31 out 2026, 23h59 (Portugal continental)","giveaway.cta":"Participar no Instagram","giveaway.draw":"Sorteio em direto","giveaway.drawVal":"1 nov 2026, 21h00 (Portugal continental), na Twitch",
     "mobile.kicker":"// MOBILE","mobile.title":"Gaming Mobile","mobile.sub":"Os jogos mobile que estamos a acompanhar — guias e novidades a caminho.","mobile.intro":"Uma secção nova, dedicada aos jogos mobile que fazem sentido cobrir agora. Vamos adicionando guias e notícias jogo a jogo.",
-    "home.kicker":"// HUB","home.title":"Bem-vindo ao gaming hub","home.sub":"Notícias, dicas, tier lists e guias dos jogos que jogamos. Atualizado regularmente. Feito para jogadores, por jogadores.",
-    "home.cta1":"▶ Ver Live","home.cta2":"Explorar Notícias","home.feat.news":"NOTÍCIAS EM DESTAQUE","home.feat.guides":"GUIAS POPULARES","home.feat.tiers":"TIER LISTS RECENTES","home.see.all":"Ver tudo →",
+    "home.kicker":"// STREAM","home.title":"Bem-vindo à stream do Rick Rattle","home.sub":"Gaming ao vivo na Twitch, eventos da comunidade e giveaways. Entra na stream, joga na Barraca e ganha.",
+    "home.cta1":"▶ Ver Live","home.cta2":"Barraca da Feira","home.feat.news":"NOTÍCIAS EM DESTAQUE","home.feat.guides":"GUIAS POPULARES","home.feat.tiers":"TIER LISTS RECENTES","home.see.all":"Ver tudo →",
     "home.aside.popular":"POPULARES AGORA","home.aside.latest":"ARTIGOS RECENTES",
     "home.live.title":"AO VIVO","home.live.tag":"Na Twitch",
     "rick.kicker":"// CRIADOR","rick.title":"O Canal","rick.sub":"30 segundos do que acontece quando o chat manda.",
@@ -5991,7 +5997,10 @@ function timeAgo(dateStr){
 
 // Detects production env (vercel/etc) — use serverless API to avoid CORS.
 // HTTPS + non-localhost host → assume Vercel serverless functions available.
+// Production (Cloudflare Pages Functions): same-origin /api/* is available. Local dev (localhost) skips it.
 const HAS_API = (location.protocol==='https:' && location.hostname!=='localhost');
+// External auto-news (Steam/Reddit/RSS) is switched off: the site is now stream-focused.
+const EXTERNAL_NEWS_ENABLED = false;
 
 // Fetch with timeout + retry x1 to prevent stuck tasks blocking Promise.allSettled.
 // Aggressive 4s timeout: with ~50 parallel requests, slower per-request timeouts compound badly.
@@ -6144,6 +6153,7 @@ async function fetchRssFeed(feed){
 }
 
 async function fetchAllNews({force=false}={}){
+  if(!EXTERNAL_NEWS_ENABLED){externalArticles=[];return externalArticles}
   if(!force){
     // Stale-while-revalidate: serve cache instantly. If older than TTL, trigger background refresh.
     const fresh=newsCacheGet({allowStale:false});
@@ -6318,17 +6328,15 @@ function paintVisits(n){
    ================================================================ */
 const navItems = [
   {key:'home', icon:'⌂', label:'nav.home', section:'main'},
-  {key:'news', icon:'◫', label:'nav.news', section:'main'},
-  {key:'tips', icon:'✦', label:'nav.tips', section:'main'},
-  {key:'mobile', icon:'📱', label:'nav.mobile', section:'main'},
   // Events are separate pages (not SPA views) — external:true bypasses the SPA click interceptor.
   {key:'barraca', icon:'◉', label:'nav.barraca', section:'events', external:true, href:'/barraca'},
-  {key:'universidade', icon:'✎', label:'nav.universidade', section:'events', external:true, href:'/universidade/Notas.html'},
   {key:'hall-of-fame', icon:'🏆', label:'nav.premiados', section:'events'},
+  {key:'giveaway', icon:'🎁', label:'nav.giveaway', section:'giveaway'},
   {key:'rick', icon:'★', label:'nav.rick', section:'creator'},
   {key:'mediakit', icon:'📊', label:'nav.mediakit', section:'creator'},
   {key:'partners', icon:'🤝', label:'nav.partners', section:'partners'},
-  {key:'giveaway', icon:'🎁', label:'nav.giveaway', section:'giveaway'}
+  // Old news/guides kept as an archive (noindex), out of the main menu.
+  {key:'news', icon:'◫', label:'nav.archive', section:'archive'}
 ];
 
 function renderSidebar(){
@@ -6388,8 +6396,8 @@ const routes = {
 // SEO copy templates per language. Add/edit translations here to fully localize meta data.
 const SEO_COPY={
   en:{
-    siteTitle:'Rick Rattle — Gaming Hub',
-    siteDesc:'Gaming news, guides and tier lists for KCD2, Rocket League, The Finals, Destiny 2, Diablo IV, Tekken 8, Forza Horizon 6 and more.',
+    siteTitle:'Rick Rattle — Live Gaming Stream',
+    siteDesc:'Rick Rattle is a live gaming streamer on Twitch. Community events, the Barraca da Feira leaderboard, giveaways and the Hall of Fame.',
     newsHub:{title:'Gaming News — Rick Rattle', desc:'Latest gaming news from Steam, Reddit, Xbox, PlayStation and PC. Filter by platform, game or source.'},
     tipsHub:{title:'Gaming Tips — Rick Rattle', desc:'Guides, builds and tier lists across the games we play. Updated regularly.'},
     rick:{title:'The Channel — Rick Rattle', desc:'Variety streamer running interactive chaos sessions. Join the Twitch live show.'},
@@ -6398,7 +6406,7 @@ const SEO_COPY={
     mediakit:{title:'Media Kit — Rick Rattle', desc:'Audience stats, growth and content highlights across Twitch, Instagram, TikTok and YouTube. For brands and partners.'},
     partners:{title:'Partners — Rick Rattle', desc:'The brands partnering with Rick Rattle — who they are and why they\'re worth checking out.'},
     giveaway:{title:'Giveaway NP4Game × Rick_Rattle — Official Rules', desc:'Official rules for the NP4Game × Rick_Rattle giveaway: how to enter, the prize, key dates and how the winner is chosen.'},
-    about:{title:'About — Rick Rattle', desc:'Rick Rattle is a small, honest gaming hub built around a Twitch community. Learn what the project is about and what you\'ll find here.'},
+    about:{title:'About — Rick Rattle', desc:'Rick Rattle is a live gaming streamer on Twitch, with a community that decides what happens on screen. Learn what the channel is about.'},
     contact:{title:'Contact — Rick Rattle', desc:'Get in touch — feedback, bug reports, collaborations and community contact for rickrattle.com.'},
     terms:{title:'Terms & Conditions — Rick Rattle', desc:'Plain-language terms of use for rickrattle.com — acceptable use, IP, disclaimers and contact.'},
     privacy:{title:'Privacy Policy — Rick Rattle', desc:'GDPR-friendly privacy policy for rickrattle.com — what we collect, what we don\'t, and how third-party embeds work.'},
@@ -6407,8 +6415,8 @@ const SEO_COPY={
     gameTips:g=>({title:`${g.name} Tips, Guides & Tier Lists — Rick Rattle`, desc:`Guides, builds and tier lists for ${g.name}. Curated for ${g.platforms?.join(', ')||'all platforms'}.`})
   },
   pt:{
-    siteTitle:'Rick Rattle — Gaming Hub',
-    siteDesc:'Notícias, guias e tier lists de KCD2, Rocket League, The Finals, Destiny 2, Diablo IV, Tekken 8, Forza Horizon 6 e muito mais.',
+    siteTitle:'Rick Rattle — Stream de Gaming ao Vivo',
+    siteDesc:'Rick Rattle faz gaming ao vivo na Twitch. Eventos da comunidade, leaderboard da Barraca da Feira, giveaways e Hall of Fame.',
     newsHub:{title:'Notícias de Gaming — Rick Rattle', desc:'Últimas notícias gaming do Steam, Reddit, Xbox, PlayStation e PC. Filtra por jogo, tag ou fonte.'},
     tipsHub:{title:'Dicas de Gaming — Rick Rattle', desc:'Guias, builds e tier lists para os jogos que jogamos. Atualizado regularmente.'},
     rick:{title:'O Canal — Rick Rattle', desc:'Streamer variety com sessões interativas de caos. Junta-te à live na Twitch.'},
@@ -6417,7 +6425,7 @@ const SEO_COPY={
     mediakit:{title:'Media Kit — Rick Rattle', desc:'Estatísticas de audiência, crescimento e destaques de conteúdo no Twitch, Instagram, TikTok e YouTube. Para marcas e parceiros.'},
     partners:{title:'Parceiros — Rick Rattle', desc:'As marcas parceiras do Rick Rattle — quem são e porque vale a pena conhecê-las.'},
     giveaway:{title:'Giveaway NP4Game × Rick_Rattle — Regras Oficiais', desc:'Regras oficiais do giveaway NP4Game × Rick_Rattle: como participar, o prémio, datas importantes e como é escolhido o vencedor.'},
-    about:{title:'Sobre — Rick Rattle', desc:'Rick Rattle é um gaming hub pequeno e honesto construído à volta de uma comunidade Twitch. Vê do que o projeto trata e o que vais encontrar aqui.'},
+    about:{title:'Sobre — Rick Rattle', desc:'O Rick Rattle faz gaming ao vivo na Twitch, com uma comunidade que decide o que acontece no ecrã. Vê do que o canal trata.'},
     contact:{title:'Contacto — Rick Rattle', desc:'Entra em contacto — feedback, bug reports, colaborações e comunidade rickrattle.com.'},
     terms:{title:'Termos e Condições — Rick Rattle', desc:'Termos de uso em linguagem clara para rickrattle.com — uso aceitável, propriedade intelectual, disclaimers e contacto.'},
     privacy:{title:'Política de Privacidade — Rick Rattle', desc:'Política de privacidade alinhada com o RGPD para rickrattle.com — o que recolhemos, o que não, e como funcionam embeds de terceiros.'},
@@ -6472,7 +6480,7 @@ function setRobotsNoIndex(){
 function setRobotsIndex(){
   const el=document.getElementById('seoRobots');
   let thin=false;
-  try{const r=getRoute();thin=(r.view==='news'&&NOINDEX_SLUGS.has(r.a))||(r.view==='tips'&&r.b&&NOINDEX_SLUGS.has(r.b));}catch(e){}
+  try{const r=getRoute();thin=(r.view==='news'||r.view==='tips'||r.view==='mobile');}catch(e){}
   if(el)el.setAttribute('content',thin?'noindex, follow':'index, follow');
 }
 function notFoundView(view, opts={}){
@@ -7216,11 +7224,6 @@ function HomeView(view){
   }).slice(0,5);
 
   // background fetch on home boot
-  if(!externalArticles.length && !newsLoading){
-    fetchAllNews().then(()=>{
-      if(getRoute().view==='home'){HomeView(view);applyI18n()}
-    });
-  }
   view.innerHTML=`
     <div class="hero">
       <div class="hero-main">
@@ -7229,7 +7232,7 @@ function HomeView(view){
         <p data-i18n="home.sub">${t('home.sub')}</p>
         <div class="hero-cta">
           <a href="https://www.twitch.tv/rick__rattle" target="_blank" class="btn btn-primary"><span data-i18n="home.cta1">${t('home.cta1')}</span></a>
-          <a href="/news" class="btn btn-cyan" data-i18n="home.cta2">${t('home.cta2')}</a>
+          <a href="/barraca" data-external="true" class="btn btn-cyan" data-i18n="home.cta2">${t('home.cta2')}</a>
         </div>
       </div>
       <div class="hero-side">
@@ -7241,52 +7244,15 @@ function HomeView(view){
       </div>
     </div>
 
-    <div class="home-content-layout">
-      <div class="home-main">
-        <div class="section">
-          <div class="section-head"><h2 data-i18n="home.feat.news">${t('home.feat.news')}</h2><a class="see-all" href="/news" data-i18n="home.see.all">${t('home.see.all')}</a></div>
-          <div class="grid grid-3">${featNews.map(ArticleCard).join('')}</div>
-        </div>
-
-        <div class="section">
-          <div class="section-head"><h2 data-i18n="home.feat.guides">${t('home.feat.guides')}</h2><a class="see-all" href="/tips" data-i18n="home.see.all">${t('home.see.all')}</a></div>
-          <div class="grid grid-3">${featGuides.map(GuideCard).join('')}</div>
-        </div>
-
-        <div class="section">
-          <div class="section-head"><h2 data-i18n="home.feat.tiers">${t('home.feat.tiers')}</h2><a class="see-all" href="/tips" data-i18n="home.see.all">${t('home.see.all')}</a></div>
-          <div class="grid grid-3">${featTiers.map(TierCard).join('')}</div>
-        </div>
+    <div class="section">
+      <div class="stream-cards">
+        ${[
+          {href:'/barraca', ext:true, k:'◉', t:'Barraca da Feira', d:lang==='pt'?'Joga na stream, soma pontos e sobe no leaderboard.':'Play on stream, score points and climb the leaderboard.'},
+          {href:'/giveaway', k:'🎁', t:'Giveaway', d:lang==='pt'?'Regras e como participar nos sorteios.':'Rules and how to enter the giveaways.'},
+          {href:'/hall-of-fame', k:'🏆', t:'Hall of Fame', d:lang==='pt'?'Os premiados da comunidade.':'The community winners.'},
+          {href:'/rick', k:'★', t:'Rick Rattle', d:lang==='pt'?'Quem está por trás do canal.':'Who is behind the channel.'}
+        ].map(c=>`<a class="stream-card" href="${c.href}"${c.ext?' data-external="true"':''}><span class="sc-ico">${c.k}</span><strong>${c.t}</strong><span class="sc-desc">${c.d}</span></a>`).join('')}
       </div>
-
-      <aside class="home-aside" aria-label="Homepage sidebar">
-        <div class="home-aside-card">
-          <h3 data-i18n="home.aside.popular">${t('home.aside.popular')}</h3>
-          <ul>
-            ${popularItems.map(it => `
-              <li>
-                <a href="${it.href}">
-                  ${it.title}
-                  <span class="item-meta"><span class="game">${gameName(it.game)}</span> · ${it.kind}</span>
-                </a>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
-        <div class="home-aside-card">
-          <h3 data-i18n="home.aside.latest">${t('home.aside.latest')}</h3>
-          <ul>
-            ${latestArticles.map(a => `
-              <li>
-                <a href="${a.href}">
-                  ${tr(a.title)}
-                  <span class="item-meta"><span class="game">${gameName(a.game)}</span> · ${a.kind} · ${timeAgo(a.lastUpdated||a.date)}</span>
-                </a>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
-      </aside>
     </div>
   `;
   // Mount Twitch iframe singleton (preserved across re-renders to avoid 429s).
@@ -8920,6 +8886,7 @@ console.log('[rick-rattle] booted · articles:',articles.length,'· guides:',gui
 // 3. Re-render the active view when fresh data arrives — regardless of which view.
 // 4. If first fetch returns very few articles (cold start / network noise), retry once after 4s.
 (function bootNews(){
+  if(!EXTERNAL_NEWS_ENABLED)return;
   try{
     const c=newsCacheGet();
     if(c && Array.isArray(c)){externalArticles=c;render()}

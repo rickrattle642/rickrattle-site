@@ -322,7 +322,7 @@
 
   async function loadState(){
     try {
-      const r = await fetch('/api/barraca/state', { cache:'no-store' });
+      const r = await fetch('/api/barraca/state?fresh=1', { cache:'no-store' });
       state = await r.json();
       render();
     } catch (e) {
@@ -740,7 +740,7 @@
   function startPolling(){
     loadState();
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(loadState, 4000);
+    pollTimer = setInterval(()=>{ if(!document.hidden) loadState(); }, 10000);
   }
 
   // Auto-login if pw cached
