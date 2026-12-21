@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-PT" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E se criássemos um videojogo juntos? — Rick Rattle</title>
+  <meta name="description" content="Experimenta um questionário de game design e explora possíveis conceitos de videojogos com a comunidade Rick Rattle.">
+  <meta name="theme-color" content="#B026FF">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://rickrattle.com/game-builder">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Rick Rattle">
+  <meta property="og:title" content="E se criássemos um videojogo juntos?">
+  <meta property="og:description" content="Explora possibilidades. As decisões oficiais serão tomadas em live.">
+  <meta property="og:url" content="https://rickrattle.com/game-builder">
+  <meta property="og:image" content="https://rickrattle.com/logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/game-builder/styles.css">
+  <script type="module" src="/game-builder/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Rick Rattle — página inicial">
+        <img src="/logo.png" width="42" height="42" alt="">
+        <span class="brand-name"><strong>RICK RATTLE</strong><small>GAMING HUB</small></span>
+      </a>
+      <a class="home-link" href="/">← Voltar ao site</a>
+    </div>
+  </header>
+  <main class="content">
+    <header class="page-head">
+      <p class="page-kicker">Experiência da comunidade</p>
+      <h1>E se criássemos um<br class="desktop-break"> videojogo juntos?</h1>
+      <p class="page-sub">O que aconteceria se o chat decidisse tudo, desde o conceito até às mecânicas? Experimenta diferentes caminhos e imagina o jogo que poderíamos criar em live.</p>
+      <p class="notice"><span class="dot" aria-hidden="true"></span><span>Este é apenas um teste. As respostas não são guardadas nem enviadas; as decisões oficiais serão tomadas em stream.</span></p>
+    </header>
+    <noscript><p class="notice">Ativa o JavaScript para explorar o questionário interativo.</p></noscript>
+    <div class="layout" id="builder" hidden>
+      <section class="panel question-panel" aria-labelledby="question-title">
+        <div class="question-header">
+          <div class="step-info"><span id="stage"></span><span class="step-number" id="step-number"></span></div>
+          <div class="stage-track" id="stage-track" aria-hidden="true"></div>
+        </div>
+        <div id="question-area">
+          <h2 id="question-title" tabindex="-1"></h2>
+          <p id="question-hint" class="question-hint" hidden></p>
+          <fieldset id="choices" class="choices" aria-labelledby="question-title"></fieldset>
+          <div id="custom-area" class="custom-area" hidden>
+            <label for="custom-answer">Qual é a tua proposta?</label>
+            <textarea id="custom-answer" maxlength="240" rows="3" placeholder="Escreve aqui a tua ideia…" autocomplete="off"></textarea>
+          </div>
+        </div>
+        <div id="complete-area" hidden>
+          <h2 id="complete-title" tabindex="-1">Conceito criado!</h2>
+          <p>Este é um dos jogos que poderíamos imaginar. Explora outro caminho ou revê as tuas escolhas. Nada ficou registado.</p>
+          <button type="button" class="action restart-button" id="complete-reset">Experimentar outro conceito</button>
+        </div>
+        <div class="question-footer" id="question-footer">
+          <button class="action secondary" type="button" id="back">← Anterior</button>
+          <button class="action primary" type="button" id="next" disabled>Continuar →</button>
+        </div>
+      </section>
+      <aside class="panel summary-panel" aria-labelledby="summary-title">
+        <div class="summary-header">
+          <div>
+            <h2 id="summary-title">ADN do videojogo</h2>
+            <span class="summary-count" id="summary-count" aria-live="polite">0 escolhas</span>
+          </div>
+          <button class="link-button" id="reset" type="button" disabled>Recomeçar</button>
+        </div>
+        <p id="empty-summary" class="empty-summary">As tuas escolhas vão aparecer aqui. O questionário adapta-se às decisões que tomares.</p>
+        <ol class="decision-path" id="decision-path"></ol>
+      </aside>
+    </div>
+    <footer class="page-footer">Rick Rattle · Exercício de criação de jogo</footer>
+  </main>
+</body>
+</html>
