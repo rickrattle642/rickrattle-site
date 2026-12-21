@@ -1,4 +1,4 @@
-import { answered, availableQuestions, availableOptions, setAnswer, summary } from './engine.js';
+import { answered, availableQuestions, availableOptions, setAnswer, summary } from './engine.js?v=2';
 
 const el = id => document.getElementById(id);
 const stages = ['Conceito', 'Jogabilidade', 'Identidade', 'Protótipo'];
@@ -72,7 +72,9 @@ function render(focus = false) {
   controls['question-footer'].hidden = completed;
   controls['complete-area'].hidden = !completed;
   controls.stage.textContent = completed ? 'Conceito concluído' : question.stage;
-  controls['step-number'].textContent = completed ? 'Sandbox' : 'Decisão ' + (index + 1);
+  controls['step-number'].textContent = completed ? 'Sandbox' :
+    index === 0 && !answered(answers.mode) ? 'Decisão 1 · 8–10 no total' :
+    'Decisão ' + (index + 1) + ' de ' + visible.length;
   controls['stage-track'].replaceChildren();
   stages.forEach((stage, i) => {
     const segment = document.createElement('span');

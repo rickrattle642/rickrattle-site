@@ -1,4 +1,4 @@
-import { questions } from './questions.js';
+import { questions } from './questions.js?v=2';
 
 export function answered(answer) {
   return Boolean(answer?.choice && (answer.choice !== 'other' || answer.text?.trim()));
