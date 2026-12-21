@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { questions } from '../game-builder/questions.js';
-import { answered, matches, availableQuestions, availableOptions, setAnswer, summary } from '../game-builder/engine.js';
+import { questions } from '../game-builder/v2/questions.js';
+import { answered, matches, availableQuestions, availableOptions, setAnswer, summary } from '../game-builder/v2/engine.js';
 const ids = a => availableQuestions(a).map(q => q.id);
 const choose = (a,id,choice,text) => setAnswer(a,id,{choice,...(text === undefined ? {} : {text})});
 const byId = Object.fromEntries(questions.map(q => [q.id,q]));
