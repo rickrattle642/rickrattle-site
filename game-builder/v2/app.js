@@ -73,7 +73,7 @@ function render(focus = false) {
   controls['complete-area'].hidden = !completed;
   controls.stage.textContent = completed ? 'Conceito concluído' : question.stage;
   controls['step-number'].textContent = completed ? 'Sandbox' :
-    index === 0 && !answered(answers.mode) ? 'Decisão 1 · 8–10 no total' :
+    index === 0 && !answered(answers.mode) ? 'Decisão 1 · 9–10 no total' :
     'Decisão ' + (index + 1) + ' de ' + visible.length;
   controls['stage-track'].replaceChildren();
   stages.forEach((stage, i) => {

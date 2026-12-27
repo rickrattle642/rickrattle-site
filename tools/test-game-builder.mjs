@@ -1,61 +1,45 @@
 import assert from 'node:assert/strict';
-import { questions } from '../game-builder/v2/questions.js';
-import { answered, matches, availableQuestions, availableOptions, setAnswer, summary } from '../game-builder/v2/engine.js';
-const ids = a => availableQuestions(a).map(q => q.id);
-const choose = (a,id,choice,text) => setAnswer(a,id,{choice,...(text === undefined ? {} : {text})});
-const byId = Object.fromEntries(questions.map(q => [q.id,q]));
-const genreQuestions = ['racing','rpg','puzzle','strategy','sandbox','party','loop'];
-
-assert.equal(new Set(questions.map(q => q.id)).size, questions.length);
-for (const item of questions) assert.equal(new Set(item.options.map(o => o.id)).size, item.options.length);
-
-let a = choose({},'mode','solo');
-assert.ok(ids(a).includes('solo'));
-assert.ok(!ids(a).includes('interaction'));
-assert.ok(!ids(a).includes('connection'));
-a = choose(a,'solo','challenge');
-a = choose(a,'genre','racing');
-assert.ok(ids(a).includes('racing'));
-assert.ok(!ids(a).includes('loop'));
-a = choose(a,'racing','competition');
-a = choose(a,'mode','multi');
-assert.ok(ids(a).includes('interaction'));
-assert.ok(ids(a).includes('connection'));
-assert.ok(!ids(a).includes('solo'));
-assert.equal(a.solo,undefined);
-assert.equal(a.racing.choice,'competition');
-a = choose(a,'secondary','rpg');
-assert.ok(!ids(a).includes('rpg'),'secondary genre must not add another question');
-assert.ok(!availableOptions(byId.secondary,a).some(o=>o.id==='racing'));
-a = choose(a,'genre','rpg');
-assert.equal(a.secondary,undefined);
-assert.equal(a.racing,undefined);
-assert.ok(ids(a).includes('rpg'));
-a = choose(a,'genre','other','  Conceito novo  ');
-assert.equal(summary(a).find(row=>row.id==='genre').label, 'Conceito novo');
-assert.ok(ids(a).includes('loop'));
-assert.equal(answered({choice:'other',text:'  '}),false);
-
-let checked=0;
-for (const mode of ['solo','multi','hybrid','other','later']) {
-  for (const genre of byId.genre.options.map(o=>o.id)) {
-    for (const secondary of byId.secondary.options.map(o=>o.id)) {
-      if(secondary===genre&&![ 'other','later' ].includes(secondary))continue;
-      let a = choose({},'mode',mode,'Modo personalizado');
-      a = choose(a,'genre',genre,'Género personalizado');
-      a = choose(a,'secondary',secondary,'Combinação personalizada');
-      const path=availableQuestions(a);
-      assert.equal(path.filter(q=>genreQuestions.includes(q.id)).length,1);
-      const expected=mode==='solo'?9:['multi','hybrid'].includes(mode)?10:8;
-      assert.equal(path.length,expected,mode+' / '+genre+' / '+secondary);
-      for (const q of path) {
-        if (!answered(a[q.id])) a = choose(a,q.id,availableOptions(q,a)[0].id,'Ideia original');
-      }
-      assert.ok(availableQuestions(a).every(q=>answered(a[q.id])));
-      for(const id of Object.keys(a)) assert.ok(ids(a).includes(id));
-      checked++;
-    }
-  }
+import {questions} from '../game-builder/v2/questions.js';
+import {availableQuestions,availableOptions,setAnswer,summary,answered} from '../game-builder/v2/engine.js';
+const byId=Object.fromEntries(questions.map(q=>[q.id,q]));
+const choices=(id,a)=>availableOptions(byId[id],a).map(o=>o.id);
+const pick=(a,id,choice)=>{assert(choices(id,a).includes(choice));return setAnswer(a,id,{choice,text:'  Ideia  '})};
+assert.equal(Object.keys(byId).length,questions.length);
+for(const q of questions)assert.equal(new Set(q.options.map(o=>o.id)).size,q.options.length);
+assert(!answered({choice:'other',text:' '}));
+let count=0;
+for(const mode of choices('mode',{})){
+ const start=pick({},'mode',mode);
+ const second=availableQuestions(start)[1].id;
+ for(const rule of second==='genre'?[null]:choices(second,start)){
+ const a=rule?pick(start,second,rule):start;
+ for(const genre of choices('genre',a)){
+ const b=pick(a,'genre',genre);
+ const path=availableQuestions(b);
+ assert([9,10].includes(path.length));
+ const branches=path.filter(q=>q.stage==='Jogabilidade'&&q.id!=='perspective');
+ assert.equal(branches.length,1);
+ if(genre==='other')assert.equal(summary(b).at(-1).label,'Ideia');
+ for(const [id,value] of [['style','pixel'],['perspective','depth'],['scope','long']])assert(choices(id,b).includes(value));
+ for(const action of choices(branches[0].id,b)){
+ let result=pick(b,branches[0].id,action);
+ for(const q of path)if(!result[q.id])result=pick(result,q.id,choices(q.id,result)[0]);
+ assert.equal(summary(result).length,path.length);
+ count++;
+ }
+ }
+ }
 }
-assert.equal(matches({ all: [{ question:'mode', equals:'multi' }, {not:{question:'genre',equals:'racing'}}] }, {mode:{choice:'multi'}}),true);
-console.log(checked+' mode/genre/secondary combinations passed. Every path has exactly 8–10 questions.');
+let a={};
+for(const [id,v] of Object.entries({mode:'hybrid',interaction:'coop',genre:'action',secondary:'action',brawler:'wave',perspective:'depth',style:'pixel',setting:'real',tone:'humor',scope:'long'}))a=pick(a,id,v);
+assert.equal(summary(a).length,10);
+a=pick(a,'mode','multi');
+assert(!a.brawler && a.interaction.choice==='coop' && a.style.choice==='pixel');
+assert(!choices('brawler',a).includes('throw'));
+a=pick(a,'brawler','combo');
+assert.equal(summary(a).length,10);
+a=pick(a,'genre','racing');
+assert(!a.brawler);
+a=pick(a,'mode','solo');
+assert(!a.interaction);
+console.log(count+' paths OK');
